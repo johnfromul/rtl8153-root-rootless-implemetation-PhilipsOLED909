@@ -18,5 +18,6 @@ jobs:
         run: |
           sh -n root/load-on-tv.sh
           python3 -m unittest discover -s root/tests -v
+          python3 -m unittest discover -s root/magisk/tests -v
       - name: Rootless packet and resource checks
         run: python3 rootless/build.py --test-only

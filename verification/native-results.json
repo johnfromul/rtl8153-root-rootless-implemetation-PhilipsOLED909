@@ -26,7 +26,9 @@
   "tx_errors_after": 0,
   "rx_dropped_after": 0,
   "tx_dropped_after": 0,
-  "automatic_start_implemented": false,
+  "automatic_start_implemented": true,
   "optional_firmware_patch_installed": false,
-  "limits": "Short end-to-end LAN test; no sustained or reboot-restoration validation."
+  "limits": "Short end-to-end LAN test; no sustained or deep standby validation. Reboot and simulated Wi-Fi fallback validated separately; see persistent-ethernet-results.json.",
+  "persistent_module_version": "1.0.2",
+  "reboot_restoration_validated": true
 }

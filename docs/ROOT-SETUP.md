@@ -106,7 +106,7 @@ Expected: a real USB-backed interface, speed `1000`, duplex `full`, driver `/sys
 ## Reboots, updates and rollback
 
 - This repository reproduces **manual loading into RAM**. The module does not automatically reload after a reboot. A wipe can remove its temporary file and IP configuration.
-- Automatic Magisk startup is not implemented or tested here.
+- For automatic loading, use the optional [Magisk module](PERSISTENT-ETHERNET.md). It supplements the manual loader above.
 - A firmware/kernel update requires a new compatibility assessment; the loader intentionally stops on a different full kernel release.
 - A normal reboot clears this temporary module load. Restore connectivity over Wi-Fi before retrying or switching to the rootless mode. No partition restoration is needed for the changes made by this loader.
 - The optional `rtl_nic/rtl8153a-4.fw` patch was absent during the successful test and has not been installed by these tools.

@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-24",
+  "module_version": "1.0.2",
+  "kernel": "5.15.180-android14-11-00042-g766efc243647-dirty",
+  "actual_reboot_test_passed": true,
+  "driver_loaded_automatically": true,
+  "wifi_enabled_after_reboot": true,
+  "ethernet_default_after_reboot": true,
+  "link_mbps": 1000,
+  "duplex": "full",
+  "simulated_usb_interface_unbind_rebind_test_passed": true,
+  "wifi_fallback_reachable": true,
+  "wifi_fallback_observed_seconds": 1.42,
+  "ethernet_default_restored": true,
+  "ethernet_return_observed_seconds": 3.73,
+  "selinux": "Enforcing",
+  "limits": "One actual reboot of final version and one bounded USB interface unbind/rebind test; not a physical cable-pull or long-duration standby test. Existing TCP connections may need reconnecting after IP changes."
+}

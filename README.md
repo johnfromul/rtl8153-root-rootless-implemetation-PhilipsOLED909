@@ -16,7 +16,7 @@ The supported chipset is **Realtek RTL8153**, USB ID **`0bda:8153`**.
 | Real system `eth` interface | Yes | No |
 | Android VPN slot | Available for other use | Occupied by this app |
 | USB configuration in the tested setup | 1, selected by the kernel driver | 2, CDC ECM |
-| Restoration after reboot | Manual module load; automatic start is not implemented here | App recovery exists, subject to USB permission and Android settings |
+| Restoration after reboot | Optional Magisk module loads the driver and enables saved Wi-Fi fallback | App recovery exists, subject to USB permission and Android settings |
 | Compatibility | Exact tested kernel and ABI | Android 8+, ARM/ARM64 and compatible CDC ECM adapter; tested on OLED909 |
 
 Use one approach at a time. Disconnect the rootless VPN before loading the native driver. Switching back requires releasing the native driver and reconnecting the adapter in the appropriate configuration; automatic switching between modes has not been implemented.
@@ -45,7 +45,7 @@ OpenSpeedTest ran **in the TV browser against a local LAN server**, using the na
 
 ![Completed native Ethernet test](docs/native-ethernet-speedtest.png)
 
-These are end-to-end LAN measurements, not Internet speed or guaranteed adapter limits. No RX/TX errors or dropped packets were recorded after the test. Long-term stability and reboot restoration have not been validated. The driver logged a missing optional `rtl_nic/rtl8153a-4.fw` patch; this benchmark was obtained without installing that patch.
+These are end-to-end LAN measurements, not Internet speed or guaranteed adapter limits. No RX/TX errors or dropped packets were recorded after the test. Automatic restoration after a real reboot and Wi-Fi fallback after simulated USB interface removal were subsequently verified with Magisk module 1.0.2. Long-term stability remains unverified. The driver logged a missing optional `rtl_nic/rtl8153a-4.fw` patch; this benchmark was obtained without installing that patch.
 
 ## Root quick start
 
@@ -61,7 +61,18 @@ The downloader obtains the module directly from the official Google archive and 
 
 Connect the LAN cable after loading the module, then configure DHCP or static Ethernet in Android. See **[Native Ethernet setup and wipe recovery](docs/ROOT-SETUP.md)** for ADB pairing, port 5555, verification and manual commands.
 
-The restore script does not install a Magisk module, flash boot images, modify system partitions or configure automatic startup. Its apply wrapper has not been exercised end to end on the TV; it reproduces the standard module-loading operation that was verified manually.
+The manual restore script does not configure automatic startup. Its apply wrapper has not been exercised end to end on the TV; it reproduces the standard module-loading operation that was verified manually.
+
+### Automatic loading after reboot
+
+An optional **Magisk module 1.0.2** now provides persistent loading and keeps saved Wi-Fi enabled as a secondary network. Android selects working Ethernet as primary and reconnects Wi-Fi when Ethernet disappears. Build and installation instructions are in [Persistent Ethernet and Wi-Fi fallback](docs/PERSISTENT-ETHERNET.md).
+
+```sh
+python3 root/download_driver.py
+python3 root/magisk/build.py
+```
+
+Install the resulting ZIP in Magisk, then reboot. The module requires the exact tested kernel and validates the driver hash. It does not flash boot images, alter system partitions or force routing tables.
 
 ## Rootless app
 
@@ -84,6 +95,7 @@ The app uses a **local** VPN interface; it does not send traffic to a remote VPN
 | Path | Contents |
 |---|---|
 | `root/` | Official-driver downloader, guarded native restore scripts and tests |
+| `root/magisk/` | Persistent native Ethernet module source, builder and guard tests |
 | `rootless/` | Android 0.6.1 app sources and portable build/test tools |
 | `docs/ROOT-SETUP.md` | Native setup, wipe recovery and ADB troubleshooting |
 | `docs/VALIDATION.md` | What was tested and what remains unverified |
