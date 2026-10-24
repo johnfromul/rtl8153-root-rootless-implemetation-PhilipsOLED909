@@ -1,0 +1,95 @@
+# RTL8153 on Philips OLED909: root and rootless implementations
+
+Two tested approaches to USB Gigabit Ethernet on a **Philips 65OLED909 / Android 14**:
+
+- **Root:** load a compatible, unmodified `r8152` kernel module and let Android manage a real USB Ethernet interface (`eth1` in the tested installation).
+- **Rootless:** use the included Android app to bridge RTL8153 CDC ECM traffic through a local `VpnService` / TUN interface.
+
+The supported chipset is **Realtek RTL8153**, USB ID **`0bda:8153`**.
+
+## Choose an approach
+
+| | Root / native Ethernet | Rootless / USB-to-VPN app |
+|---|---|---|
+| Root required | Existing Magisk / `su` | No |
+| Data path | Android networking → `r8152` → USB Ethernet | Eligible IPv4 apps → local TUN → userspace ECM bridge → USB Ethernet |
+| Real system `eth` interface | Yes | No |
+| Android VPN slot | Available for other use | Occupied by this app |
+| USB configuration in the tested setup | 1, selected by the kernel driver | 2, CDC ECM |
+| Restoration after reboot | Manual module load; automatic start is not implemented here | App recovery exists, subject to USB permission and Android settings |
+| Compatibility | Exact tested kernel and ABI | Android 8+, ARM/ARM64 and compatible CDC ECM adapter; tested on OLED909 |
+
+Use one approach at a time. Disconnect the rootless VPN before loading the native driver. Switching back requires releasing the native driver and reconnecting the adapter in the appropriate configuration; automatic switching between modes has not been implemented.
+
+## Native Ethernet results
+
+Verified on **24 October 2026**:
+
+- Kernel: `5.15.180-android14-11-00042-g766efc243647-dirty`.
+- Magisk root, SELinux **Enforcing**.
+- Unmodified Google GKI `r8152.ko`, build **13512086**.
+- All **125 imported symbol CRCs matched** the tested TV: 123 kernel exports and two original `mii` exports.
+- Standard `insmod` returned **0**; driver version **v1.12.13**.
+- Actual USB-backed `eth1`, **1000 Mb/s full duplex**, USB connection **5000 Mb/s**.
+- Android EthernetTracker created an EthernetNetworkAgent and applied IP, gateway and DNS configuration.
+- ADB worked over the Ethernet address on port 5555.
+
+OpenSpeedTest ran **in the TV browser against a local LAN server**, using the native Ethernet route:
+
+| Metric | Result |
+|---|---:|
+| Download to TV | **590.8 Mb/s** |
+| Upload from TV | **713.6 Mb/s** |
+| Ping | **6 ms** |
+| Jitter | **2 ms** |
+
+![Completed native Ethernet test](docs/native-ethernet-speedtest.png)
+
+These are end-to-end LAN measurements, not Internet speed or guaranteed adapter limits. No RX/TX errors or dropped packets were recorded after the test. Long-term stability and reboot restoration have not been validated. The driver logged a missing optional `rtl_nic/rtl8153a-4.fw` patch; this benchmark was obtained without installing that patch.
+
+## Root quick start
+
+Start with an already rooted TV, the **exact kernel above**, a connected RTL8153 adapter and working ADB. Keep the LAN cable disconnected until regular ADB is enabled, so that Wi-Fi debugging remains available.
+
+```sh
+python3 root/download_driver.py
+python3 root/restore.py --target TV_WIFI_IP:5555 --check
+python3 root/restore.py --target TV_WIFI_IP:5555 --apply
+```
+
+The downloader obtains the module directly from the official Google archive and verifies its exact SHA-256. The restore tool checks root, the kernel, USB ID and regular ADB before loading anything. It refuses a different kernel. The original TV already has `mii` loaded; the public restore tool requires it rather than redistributing a vendor module.
+
+Connect the LAN cable after loading the module, then configure DHCP or static Ethernet in Android. See **[Native Ethernet setup and wipe recovery](docs/ROOT-SETUP.md)** for ADB pairing, port 5555, verification and manual commands.
+
+The restore script does not install a Magisk module, flash boot images, modify system partitions or configure automatic startup. Its apply wrapper has not been exercised end to end on the TV; it reproduces the standard module-loading operation that was verified manually.
+
+## Rootless app
+
+The `rootless/` directory contains a source snapshot of the owner's existing **0.6.1** project, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
+
+- [App overview and setup](rootless/README.md)
+- [Build instructions](rootless/BUILDING.md)
+- [Recovery and permissions](rootless/docs/SETUP.md)
+- [Original signed APK releases](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases)
+
+```sh
+cd rootless
+python3 build.py --test-only
+```
+
+The app uses a **local** VPN interface; it does not send traffic to a remote VPN provider. Its current bridge is IPv4-only and does not implement multicast forwarding. It requires Android USB and VPN permission. Reboot recovery also depends on retained USB access and the system's always-on VPN setting, with lockdown disabled. Existing rootless measurements used different clients and are not a controlled head-to-head comparison with the native benchmark above.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `root/` | Official-driver downloader, guarded native restore scripts and tests |
+| `rootless/` | Android 0.6.1 app sources and portable build/test tools |
+| `docs/ROOT-SETUP.md` | Native setup, wipe recovery and ADB troubleshooting |
+| `docs/VALIDATION.md` | What was tested and what remains unverified |
+| `verification/` | Public ABI and benchmark summary without private network logs |
+| `NOTICE.md` | Component origins and retained third-party notices |
+
+Private firmware backups, boot images, BTF files, device identifiers, signing keys and raw device logs are not published. The native module is downloaded locally rather than committed to Git.
+
+This is an independent project, unaffiliated with Philips, TP Vision, Realtek or Google.

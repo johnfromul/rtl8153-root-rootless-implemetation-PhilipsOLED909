@@ -1,0 +1,22 @@
+name: Root and rootless checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  portable-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Native restoration tools
+        run: |
+          sh -n root/load-on-tv.sh
+          python3 -m unittest discover -s root/tests -v
+      - name: Rootless packet and resource checks
+        run: python3 rootless/build.py --test-only
