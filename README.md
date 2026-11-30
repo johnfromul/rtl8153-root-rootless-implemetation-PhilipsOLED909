@@ -65,14 +65,15 @@ The manual restore script does not configure automatic startup. Its apply wrappe
 
 ### Automatic loading after reboot
 
-An optional **Magisk module 1.0.2** now provides persistent loading and keeps saved Wi-Fi enabled as a secondary network. Android selects working Ethernet as primary and reconnects Wi-Fi when Ethernet disappears. Build and installation instructions are in [Persistent Ethernet and Wi-Fi fallback](docs/PERSISTENT-ETHERNET.md).
+The packages below load the native `r8152.ko` driver and require Magisk root. The rootless app uses Android USB Host and `VpnService`.
 
-```sh
-python3 root/download_driver.py
-python3 root/magisk/build.py
-```
+| Magisk release | Philips firmware | Exact kernel | Verification |
+| --- | --- | --- | --- |
+| [1.0.2](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.2) | `TPM231WW_R.201.100.146.220` | `5.15.180-android14-11-00042-g766efc243647-dirty` | Ethernet, reboot and Wi-Fi fallback tested. |
+| [1.0.2b](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.2b) | `TPM231WW_R.201.100.228.212` | `5.15.180-android14-11-00090-g9744df7c5889-dirty` | Driver ABI matched the firmware image. On-device testing is pending. |
+| [1.0.3](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.3) | `TPM231WW_R.201.100.228.214` | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` | Manual loading and Ethernet tested. Automatic loading after reboot is pending. |
 
-Install the resulting ZIP in Magisk, then reboot. The module requires the exact tested kernel and validates the driver hash. It does not flash boot images, alter system partitions or force routing tables.
+Check the full kernel with `adb shell uname -r` and install the ZIP for that exact kernel. The local commands `python3 root/download_driver.py` and `python3 root/magisk/build.py` build **1.0.2 for 146.220**. See [Persistent Ethernet and Wi-Fi fallback](docs/PERSISTENT-ETHERNET.md) for installation and recovery.
 
 ## Rootless app
 

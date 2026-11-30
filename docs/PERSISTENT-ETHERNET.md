@@ -1,7 +1,8 @@
 # Persistent RTL8153 Ethernet with Wi-Fi fallback
 
-Magisk module **1.0.2**, ID `rtl8153_native_ethernet`, for the tested Philips
-65OLED909 kernel `5.15.180-android14-11-00042-g766efc243647-dirty`.
+The packages below load the native `r8152.ko` driver and require Magisk root. The rootless app uses Android USB Host and `VpnService`.
+
+The module ID is `rtl8153_native_ethernet`. See the [firmware and kernel compatibility table](../README.md#automatic-loading-after-reboot) for downloads and verification status.
 
 After Android starts, the module loads the same unmodified, verified Google
 `r8152.ko`. Android discovers the real USB Ethernet interface and normally
@@ -11,9 +12,7 @@ it reconnects to the saved network when Ethernet disappears.
 
 ## Install or restore
 
-With existing Magisk root and the exact tested kernel, select
-`RTL8153-Native-Ethernet-1.0.2-Magisk.zip` in the Magisk app's module installer,
-then reboot. The CLI equivalent is:
+Check the running kernel with `adb shell uname -r`. With existing Magisk root, select the matching release ZIP in Magisk and reboot. The CLI example below uses 1.0.2 for firmware 146.220. For another firmware, substitute the matching ZIP name in both commands.
 
 ```sh
 adb push RTL8153-Native-Ethernet-1.0.2-Magisk.zip /data/local/tmp/
@@ -58,11 +57,6 @@ Magisk root, install this ZIP again and configure saved Wi-Fi and Ethernet.
 A different kernel requires new compatibility verification; the installer
 refuses to load on another full kernel release.
 
-The driver comes from Google's official GKI build 13512086, GPL-2.0 kernel
-source tag `android14-5.15-2025-05_r1`. Source:
-https://android.googlesource.com/kernel/common/+/refs/tags/android14-5.15-2025-05_r1/
+Versions 1.0.2 and 1.0.2b use Google GKI build 13512086, source tag `android14-5.15-2025-05_r1`. Version 1.0.3 uses build 16017554, source tag `android14-5.15-2025-10_r5`. The release pages link to the GPL-2.0 sources and checksums.
 
-Verification of real restart and fallback is recorded in
-[the validation report](VALIDATION.md#persistent-ethernet-and-wi-fi-fallback)
-and the [sanitized test summary](../verification/persistent-ethernet-results.json).
-Raw device logs remain in the owner's private backup.
+Reboot and Wi-Fi fallback results for 1.0.2 are in [the validation report](VALIDATION.md#persistent-ethernet-and-wi-fi-fallback) and the [sanitized test summary](../verification/persistent-ethernet-results.json).
