@@ -4,7 +4,7 @@
 
 This app was developed and tested on a **Philips 65OLED909 running Android 14**. It provides an alternative USB Ethernet path when the TV firmware does not include a working RTL8153 kernel driver. Despite the requested repository name `RT8153`, the supported chipset is **RTL8153**.
 
-**[Download the latest release](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/latest)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
+**[Download the latest release](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.1)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
 
 ## How it works
 
@@ -27,7 +27,7 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 
 ## Quick start
 
-1. Download and install the signed APK from [Releases](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases).
+1. Download and install the signed APK from [v0.6.1](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.1).
 2. Connect a compatible RTL8153 adapter and an Ethernet cable.
 3. Open the app and approve the Android USB and VPN dialogs.
 4. Open **IP settings** and select DHCP or enter a valid manual configuration. Keep **Fast native transfer** enabled.
@@ -46,7 +46,7 @@ For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boo
 | Philips firmware | `TPM231WW_R.201.100.146.220` |
 | Linux kernel | `5.15.180-android14-11-00042-g766efc243647-dirty` |
 
-These are the versions read from the actual TV during testing, not the latest firmware available for download. Other firmware/kernel combinations have not been verified. See [validation details](docs/TESTING.md).
+These are the versions read from the actual TV during testing, not the latest firmware available for download. See [the diagnostic-build test on firmware 228.214](docs/TESTING.md#root-free-v061-on-firmware-228214--verified-6-november-2026). See [validation details](docs/TESTING.md).
 
 ## Compatibility and limits
 

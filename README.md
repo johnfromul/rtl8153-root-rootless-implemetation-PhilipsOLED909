@@ -69,20 +69,21 @@ The packages below load the native `r8152.ko` driver and require Magisk root. Th
 
 | Magisk release | Philips firmware | Exact kernel | Verification |
 | --- | --- | --- | --- |
-| [1.0.2](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.2) | `TPM231WW_R.201.100.146.220` | `5.15.180-android14-11-00042-g766efc243647-dirty` | Ethernet, reboot and Wi-Fi fallback tested. |
-| [1.0.2b](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.2b) | `TPM231WW_R.201.100.228.212` | `5.15.180-android14-11-00090-g9744df7c5889-dirty` | Driver ABI matched the firmware image. On-device testing is pending. |
-| [1.0.3](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases/tag/magisk-v1.0.3) | `TPM231WW_R.201.100.228.214` | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` | Manual loading and Ethernet tested. Automatic loading after reboot is pending. |
+| [1.0.2](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.2) | `TPM231WW_R.201.100.146.220` | `5.15.180-android14-11-00042-g766efc243647-dirty` | Ethernet, reboot and Wi-Fi fallback tested. |
+| [1.0.2b](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.2b) | `TPM231WW_R.201.100.228.212` | `5.15.180-android14-11-00090-g9744df7c5889-dirty` | Driver ABI matched the firmware image. On-device testing is pending. |
+| [1.0.3](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.3) | `TPM231WW_R.201.100.228.214` | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` | Manual loading and Ethernet tested. Automatic loading after reboot is pending. |
 
 Check the full kernel with `adb shell uname -r` and install the ZIP for that exact kernel. The local commands `python3 root/download_driver.py` and `python3 root/magisk/build.py` build **1.0.2 for 146.220**. See [Persistent Ethernet and Wi-Fi fallback](docs/PERSISTENT-ETHERNET.md) for installation and recovery.
 
 ## Rootless app
 
-The `rootless/` directory contains a source snapshot of the owner's existing **0.6.1** project, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
+The `rootless/` directory contains the source for **0.6.1**, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
 
 - [App overview and setup](rootless/README.md)
 - [Build instructions](rootless/BUILDING.md)
+- [Firmware 228.214 test results](rootless/docs/TESTING.md#root-free-v061-on-firmware-228214--verified-6-november-2026)
 - [Recovery and permissions](rootless/docs/SETUP.md)
-- [Original signed APK releases](https://github.com/johnfromul/Philips-OLED909-GLAN-RT8153/releases)
+- [Signed APK v0.6.1](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.1)
 
 ```sh
 cd rootless
@@ -96,7 +97,7 @@ The app uses a **local** VPN interface; it does not send traffic to a remote VPN
 | Path | Contents |
 |---|---|
 | `root/` | Official-driver downloader, guarded native restore scripts and tests |
-| `root/magisk/` | Persistent native Ethernet module source, builder and guard tests |
+| `root/magisk/` | Persistent native Ethernet module builder, guard tests and [published package sources](root/magisk/releases/README.md) |
 | `rootless/` | Android 0.6.1 app sources and portable build/test tools |
 | `docs/ROOT-SETUP.md` | Native setup, wipe recovery and ADB troubleshooting |
 | `docs/VALIDATION.md` | What was tested and what remains unverified |
