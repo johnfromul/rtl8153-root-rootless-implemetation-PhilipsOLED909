@@ -44,6 +44,8 @@ python3 build.py --ndk /path/to/ndk --keystore /secure/path/project.p12 --alias 
 
 Passwords are passed to signing tools through an environment variable. The private official release key is not included in the repository or releases.
 
+The Java app sources use the package `cz.johnfromul.rtl8153diagnostic`. Android still installs the app under its existing ID `cz.codex.rtl8153diagnostic`. Updates require the same signing key as the installed APK. The classes in `compat/java/` preserve the launcher and USB entry point and the JNI class name used by the released native libraries.
+
 ## Reuse the released native libraries
 
 If you are editing Java code or resources without changing the native data path, you can reuse the verified libraries from the official release APK:

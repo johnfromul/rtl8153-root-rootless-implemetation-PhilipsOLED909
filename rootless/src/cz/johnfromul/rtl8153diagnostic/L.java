@@ -1,4 +1,4 @@
-package cz.codex.rtl8153diagnostic;
+package cz.johnfromul.rtl8153diagnostic;
 /** Pure Java interface; Android supplies resource selection using the current configuration. */
 public final class L {
     public interface Translator {String translate(String source);}

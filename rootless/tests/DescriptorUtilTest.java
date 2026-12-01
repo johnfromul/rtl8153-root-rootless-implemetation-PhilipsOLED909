@@ -1,4 +1,4 @@
-import cz.codex.rtl8153diagnostic.DescriptorUtil;
+import cz.johnfromul.rtl8153diagnostic.DescriptorUtil;
 public final class DescriptorUtilTest {
     private static void check(boolean value,String msg) { if(!value) throw new AssertionError(msg); }
     public static void main(String[] args) {

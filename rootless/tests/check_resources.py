@@ -16,7 +16,7 @@ for locale,strings in sets.items():
         assert value.strip('"'), 'Empty translation: '+locale+'/'+key
         fmt=lambda s:re.findall(r'%(?:\d+\$)?[0-9.]*[a-zA-Z]',s)
         assert fmt(value)==fmt(base[key]), 'Format mismatch: '+locale+'/'+key
-service=(root/'src/cz/codex/rtl8153diagnostic/EthernetVpnService.java').read_text()
-activity=(root/'src/cz/codex/rtl8153diagnostic/MainActivity.java').read_text()
+service=(root/'src/cz/johnfromul/rtl8153diagnostic/EthernetVpnService.java').read_text()
+activity=(root/'src/cz/johnfromul/rtl8153diagnostic/MainActivity.java').read_text()
 assert not re.search(r'status(?:Text\(\))?\.startsWith',service+activity), 'Connection logic must not depend on translated text'
 print('PASS:',len(base),'resources in five languages; complete keys, matching placeholders and language-independent state checks')

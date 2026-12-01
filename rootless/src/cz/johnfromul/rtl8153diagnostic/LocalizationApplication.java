@@ -1,4 +1,4 @@
-package cz.codex.rtl8153diagnostic;
+package cz.johnfromul.rtl8153diagnostic;
 import android.app.Application;
 public final class LocalizationApplication extends Application {
     @Override public void onCreate(){super.onCreate();

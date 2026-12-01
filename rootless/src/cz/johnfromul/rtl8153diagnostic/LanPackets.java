@@ -1,4 +1,4 @@
-package cz.codex.rtl8153diagnostic;
+package cz.johnfromul.rtl8153diagnostic;
 
 import java.util.*;
 import java.io.ByteArrayOutputStream;
