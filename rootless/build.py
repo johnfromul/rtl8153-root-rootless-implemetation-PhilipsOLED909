@@ -19,11 +19,7 @@ p.add_argument('--unsigned', action='store_true')
 p.add_argument('--test-only', action='store_true', help='Run portable Java and resource checks; no Android SDK/NDK required')
 a = p.parse_args()
 build = ROOT/'.build'; out = ROOT/'dist'
-for directory in [build/'classes', build/'dex', build/'test-classes']:
-    if directory.exists():
-        shutil.rmtree(directory)
-    directory.mkdir(parents=True)
-out.mkdir(parents=True, exist_ok=True)
+for d in [build, out, build/'classes', build/'dex', build/'test-classes']: d.mkdir(parents=True, exist_ok=True)
 exe = '.exe' if os.name == 'nt' else ''
 def java_tool(name):
     result = a.java_home/'bin'/(name+exe) if a.java_home else shutil.which(name)
@@ -38,7 +34,7 @@ def run(args):
     (build/'build.log').write_text('\n'.join(commands), encoding='utf-8')
     if proc.returncode: raise RuntimeError(proc.stdout)
     return proc.stdout
-pkg = ROOT/'src/cz/johnfromul/rtl8153diagnostic'
+pkg = ROOT/'src/cz/codex/rtl8153diagnostic'
 unit_sources = [pkg/(n+'.java') for n in ['L','DescriptorUtil','EthernetFrames','IpConfig','LanPackets']]
 unit_tests = sorted((ROOT/'tests').glob('*Test.java'))
 run([javac,'-encoding','UTF-8','-d',build/'test-classes',*unit_sources,*unit_tests])
@@ -50,8 +46,7 @@ if not a.sdk: raise SystemExit('Provide --sdk or set ANDROID_HOME.')
 if bool(a.ndk) == bool(a.native_apk): raise SystemExit('Choose exactly one: --ndk or --native-apk.')
 bt = a.sdk/'build-tools'/a.build_tools; jar = a.sdk/'platforms'/a.platform/'android.jar'
 if not jar.is_file(): raise SystemExit('Missing Android platform: '+str(jar))
-java_sources = sorted((ROOT/'src').rglob('*.java')) + sorted((ROOT/'compat/java').rglob('*.java'))
-run([javac,'-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(jar)+os.pathsep+str(bt/'core-lambda-stubs.jar'),'-d',build/'classes',*java_sources])
+run([javac,'-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(jar)+os.pathsep+str(bt/'core-lambda-stubs.jar'),'-d',build/'classes',*sorted((ROOT/'src').rglob('*.java'))])
 run([java,'-cp',bt/'lib/d8.jar','com.android.tools.r8.D8','--lib',jar,'--min-api','26','--output',build/'dex',*sorted((build/'classes').rglob('*.class'))])
 native = {}
 # Hashes of the native libraries used by the tested 0.6.1 release.

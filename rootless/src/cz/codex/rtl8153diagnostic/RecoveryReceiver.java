@@ -1,4 +1,4 @@
-package cz.johnfromul.rtl8153diagnostic;
+package cz.codex.rtl8153diagnostic;
 import android.content.*;
 import android.util.Log;
 public final class RecoveryReceiver extends BroadcastReceiver {

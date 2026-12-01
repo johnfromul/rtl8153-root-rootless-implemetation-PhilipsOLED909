@@ -1,6 +1,4 @@
-package cz.johnfromul.rtl8153diagnostic;
-
-import cz.codex.rtl8153diagnostic.NativeBridge;
+package cz.codex.rtl8153diagnostic;
 
 import android.app.*;
 import android.content.*;

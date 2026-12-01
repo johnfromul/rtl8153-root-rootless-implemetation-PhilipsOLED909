@@ -1,4 +1,4 @@
-import cz.johnfromul.rtl8153diagnostic.EthernetFrames;
+import cz.codex.rtl8153diagnostic.EthernetFrames;
 import java.util.Arrays;
 public final class EthernetFramesTest {
     private static void check(boolean b,String msg) {if(!b) throw new AssertionError(msg);}

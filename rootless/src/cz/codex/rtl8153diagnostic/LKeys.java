@@ -1,4 +1,4 @@
-package cz.johnfromul.rtl8153diagnostic;
+package cz.codex.rtl8153diagnostic;
 import java.util.*;
 final class LKeys {
     private static final Map<String,String> KEYS;

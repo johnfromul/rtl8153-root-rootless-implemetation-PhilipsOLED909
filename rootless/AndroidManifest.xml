@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <application android:name="cz.johnfromul.rtl8153diagnostic.LocalizationApplication" android:label="@string/app_name" android:theme="@android:style/Theme.Material.NoActionBar"
+    <application android:name=".LocalizationApplication" android:label="@string/app_name" android:theme="@android:style/Theme.Material.NoActionBar"
         android:banner="@drawable/banner" android:icon="@drawable/icon"
         android:allowBackup="false" android:supportsRtl="true" android:debuggable="false">
         <profileable android:shell="true" />
@@ -23,13 +23,13 @@
             <intent-filter><action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" /></intent-filter>
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_devices" />
         </activity>
-        <receiver android:name="cz.johnfromul.rtl8153diagnostic.RecoveryReceiver" android:exported="false">
+        <receiver android:name=".RecoveryReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <service android:name="cz.johnfromul.rtl8153diagnostic.EthernetVpnService" android:exported="false"
+        <service android:name=".EthernetVpnService" android:exported="false"
             android:stopWithTask="false" android:permission="android.permission.BIND_VPN_SERVICE" android:foregroundServiceType="specialUse">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User started USB Ethernet IPv4 connection through VpnService" />

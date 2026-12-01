@@ -1,4 +1,4 @@
-import cz.johnfromul.rtl8153diagnostic.*;
+import cz.codex.rtl8153diagnostic.*;
 import java.util.*;
 public final class LanPacketsTest {
     static void check(boolean b,String m){if(!b)throw new AssertionError(m);}

@@ -1,4 +1,4 @@
-package cz.johnfromul.rtl8153diagnostic;
+package cz.codex.rtl8153diagnostic;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -18,7 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class MainActivity extends Activity {
+public final class MainActivity extends Activity {
     private static final String ACTION_PERMISSION = "cz.codex.rtl8153diagnostic.USB_PERMISSION";
     private static final int FG = Color.rgb(230, 239, 244);
     private UsbManager usb;
