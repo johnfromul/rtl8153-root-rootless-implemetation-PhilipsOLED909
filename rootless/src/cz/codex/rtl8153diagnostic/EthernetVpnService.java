@@ -335,7 +335,9 @@ public final class EthernetVpnService extends VpnService {
                 org.json.JSONObject j=new org.json.JSONObject();j.put("uptime_seconds",SystemClock.elapsedRealtimeNanos()/1e9);
                 String[]names={"rx_ip_packets","rx_ip_bytes","tx_ethernet_packets","tx_ethernet_bytes","invalid_or_unresolved_drops","usb_errors","tx_pool_high_water","tun_backpressure_events","usb_completions","arp_requests","usb_mmap","rx_queue_high_water","rx_batch_high_water"};
                 for(int k=0;k<names.length;k++)j.put(names[k],stats[k]);
-                File dir=getExternalFilesDir(null);if(dir!=null)try(FileOutputStream f=new FileOutputStream(new File(dir,"usb-ethernet-native.jsonl"),true)){f.write((j.toString()+"\n").getBytes(StandardCharsets.UTF_8));}
+                // Cap the 2-second stats log at ~1 MB: start a new file instead of appending forever (~14 MB/day).
+                File dir=getExternalFilesDir(null);if(dir!=null){File statsFile=new File(dir,"usb-ethernet-native.jsonl");
+                    try(FileOutputStream f=new FileOutputStream(statsFile,statsFile.length()<1_000_000L)){f.write((j.toString()+"\n").getBytes(StandardCharsets.UTF_8));}}
                 Thread.sleep(2000);
             }}catch(InterruptedException ignored){}catch(Exception e){log(L.t("Řízení nativního spojení selhalo: ")+e);cancel=true;synchronized(nativeLock){if(nativeHandle!=0)NativeBridge.stop(nativeHandle);}}
         },"ecm-control");nativeControl.start();
