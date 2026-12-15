@@ -21,6 +21,7 @@
 #include <condition_variable>
 #include <string>
 #include <ctime>
+#include "nat.h"
 
 namespace {
 // Slot ownership: USB -> completion thread -> RX queue -> TUN writer ->
@@ -42,7 +43,7 @@ struct Slot {usbdevfs_urb*u=nullptr;alignas(16) uint8_t local[CAP]{};uint8_t*b=l
 struct Peer {std::array<uint8_t,6>mac;uint64_t time;};
 struct Pending {std::vector<int>slots;uint64_t born,last;};
 struct Context {
- int usb=-1,tun=-1,wake=-1,tunFlags=-1;uint8_t epIn,epOut,mac[6];uint32_t ip,mask,gateway;
+ int usb=-1,tun=-1,wake=-1,tunFlags=-1;uint8_t epIn,epOut,mac[6];uint32_t ip,mask,gateway,tunIp=0;
  std::array<Slot,RX+TX>slots;std::vector<int>freeTx;std::deque<int>rxPending,rxReturned;
  std::unordered_map<uint32_t,Peer>peers;std::unordered_map<uint32_t,Pending>pending;
  std::mutex controlsMutex;std::deque<std::vector<uint8_t>>controls;
@@ -78,7 +79,10 @@ struct Context {
  }
  void drop(int i){give(i);counts[4]++;}
  bool sendIp(int i){auto&s=slots[i];auto*b=s.b;int len=s.length;
-  if(len<20||(b[14]&0xf0)!=0x40||rd32(b+26)!=ip){drop(i);return true;}
+  if(len<20||(b[14]&0xf0)!=0x40){drop(i);return true;}
+  // TUN source -> LAN address (see nat.h). A slot re-sent after ARP resolution is already translated.
+  if(tunIp&&rd32(b+26)==tunIp){nat::addr(b+14,len,12,tunIp,ip);nat::icmpInner(b+14,len,16,tunIp,ip);}
+  if(rd32(b+26)!=ip){drop(i);return true;}
   uint32_t dst=rd32(b+30);const uint8_t*dest=nullptr;static const uint8_t broadcast[6]={255,255,255,255,255,255};
   if(dst==0xffffffff||dst==(ip|~mask))dest=broadcast;
   else if((dst>>28)==14){drop(i);return true;}
@@ -126,6 +130,8 @@ struct Context {
     return submit(i);
   }}
   if(rd32(b+30)!=ip)return submit(i);s.length=len;
+  // LAN destination -> TUN address, including the quoted source inside ICMP errors.
+  if(tunIp){nat::addr(b+14,len,16,ip,tunIp);nat::icmpInner(b+14,len,12,ip,tunIp);}
   bool notify;{std::lock_guard<std::mutex>lock(rxMutex);notify=rxPending.empty();rxPending.push_back(i);if(rxPending.size()>counts[11])counts[11]=rxPending.size();}if(notify)rxReady.notify_one();return true;
  }
  void tick(){
@@ -208,6 +214,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_
  for(int i=0;i<RX+TX;i++){c->slots[i].u=static_cast<usbdevfs_urb*>(calloc(1,sizeof(usbdevfs_urb)));if(!c->slots[i].u){delete c;e->ThrowNew(e->FindClass("java/io/IOException"),"USB buffer allocation failed");return 0;}if(i>=RX)c->freeTx.push_back(i);}
  return static_cast<jlong>(reinterpret_cast<uintptr_t>(c));
 }
+// Feature bits for Java: 1 = TUN/LAN address translation (setTunAddress).
+extern "C" JNIEXPORT jint JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_features(JNIEnv*,jclass){return 1;}
+// Must be called before run(); the packet threads read tunIp without locking.
+extern "C" JNIEXPORT void JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_setTunAddress(JNIEnv*,jclass,jlong h,jint tunIp){get(h)->tunIp=uint32_t(tunIp);}
 extern "C" JNIEXPORT jstring JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_run(JNIEnv*e,jclass,jlong h,jobject owner){auto*c=get(h);c->run(e,owner);return e->NewStringUTF(c->error.c_str());}
 extern "C" JNIEXPORT void JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_stop(JNIEnv*,jclass,jlong h){auto*c=get(h);c->stop=true;wake(c);}
 extern "C" JNIEXPORT jboolean JNICALL Java_cz_codex_rtl8153diagnostic_NativeBridge_send(JNIEnv*e,jclass,jlong h,jbyteArray frame){auto*c=get(h);int n=e->GetArrayLength(frame);if(n<14||n>1514)return false;

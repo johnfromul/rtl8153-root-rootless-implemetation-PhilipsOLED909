@@ -55,6 +55,7 @@ public final class EthernetVpnService extends VpnService {
     private PerfStats metrics;
     private final Object nativeLock=new Object(),leaseLock=new Object();
     private long nativeHandle;
+    private int tunIp;
     private Thread nativeControl;
     private static final class Peer {byte[]mac;long time;Peer(byte[]m){mac=m;time=SystemClock.elapsedRealtime();}}
     public static synchronized String logText(){return history.toString();}
@@ -160,8 +161,12 @@ public final class EthernetVpnService extends VpnService {
             ensure();state(L.t("Kontroluji dostupnost adresy ")+IpConfig.text(config.ip)+"…");
             checkConflict();ensure();
             pref.edit().putString("last_ip",IpConfig.text(config.ip)).putString("last_gateway",IpConfig.text(config.gateway)).putString("last_dns",config.dnsText()).putInt("last_prefix",config.prefix).apply();
+            // The native path translates between tun0 and the LAN address, so Android never owns the LAN
+            // address and Wi-Fi on the same LAN cannot answer ARP for it (see native/nat.h).
+            tunIp=pref.getBoolean("native_fast",true)&&NativeBridge.translatesTunAddress()?config.tunAddress():config.ip;
+            if(tunIp!=config.ip)log("TUN "+IpConfig.text(tunIp)+" ⇄ LAN "+IpConfig.text(config.ip));
             Builder b=new Builder().setSession("RTL8153 USB Ethernet").setMtu(1500).setBlocking(true)
-                .addAddress(IpConfig.text(config.ip),32).addRoute("0.0.0.0",0);
+                .addAddress(IpConfig.text(tunIp),32).addRoute("0.0.0.0",0);
             if(Build.VERSION.SDK_INT>=29)b.setMetered(false);
             for(int dns:config.dns)b.addDnsServer(IpConfig.text(dns));
             // Leave IPv6 blocked: this bridge implements IPv4 only.
@@ -323,7 +328,7 @@ public final class EthernetVpnService extends VpnService {
     }
 
     private void runNative()throws IOException{
-        synchronized(nativeLock){nativeHandle=NativeBridge.create(link.fileDescriptor(),tun.getFd(),link.inputEndpoint(),link.outputEndpoint(),link.mac,config.ip,config.prefix,config.gateway);}
+        synchronized(nativeLock){nativeHandle=NativeBridge.create(link.fileDescriptor(),tun.getFd(),link.inputEndpoint(),link.outputEndpoint(),link.mac,config.ip,config.prefix,config.gateway);if(tunIp!=config.ip)NativeBridge.setTunAddress(nativeHandle,tunIp);}
         state(L.t("Připojeno (nativní USB): ")+config.summary());
         log(L.t("Nativní cesta: tři přenosová vlákna, 256 asynchronních USB RX požadavků, 128 TX bufferů, řízení toku bez zahazování při zaplnění."));
         nativeControl=new Thread(()->{

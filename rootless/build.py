@@ -41,6 +41,13 @@ run([javac,'-encoding','UTF-8','-d',build/'test-classes',*unit_sources,*unit_tes
 tests = ''.join(run([java,'-cp',build/'test-classes',t.stem]) for t in unit_tests)
 print(tests, end='')
 resource_test = run([sys.executable, ROOT/'tests/check_resources.py']); print(resource_test, end='')
+host_cxx = shutil.which('c++') or shutil.which('clang++') or shutil.which('g++')
+if host_cxx:
+    run([host_cxx,'-std=c++17','-Wall','-Wextra','-Werror',ROOT/'tests/native/nat_test.cpp','-o',build/('nat_test'+exe)])
+    native_test = run([build/('nat_test'+exe)])
+else:
+    native_test = 'SKIP: tun address translation test (no host C++ compiler)\n'
+print(native_test, end=''); tests += native_test
 if a.test_only: sys.exit(0)
 if not a.sdk: raise SystemExit('Provide --sdk or set ANDROID_HOME.')
 if bool(a.ndk) == bool(a.native_apk): raise SystemExit('Choose exactly one: --ndk or --native-apk.')

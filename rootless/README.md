@@ -33,7 +33,7 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 4. Open **IP settings** and select DHCP or enter a valid manual configuration. Keep **Fast native transfer** enabled.
 5. Select **Connect Ethernet**, then **Check internet**.
 
-The connection uses one Android VPN slot. While connected, eligible IPv4 application traffic is routed through USB Ethernet. Wi-Fi may stay connected as a fallback.
+The connection uses one Android VPN slot. While connected, eligible IPv4 application traffic is routed through USB Ethernet. Wi-Fi may stay connected as a fallback. With the native data path, `tun0` gets a private address (normally `10.111.0.2`) and the bridge translates it to and from the LAN address. Android then never owns the LAN address, so Wi-Fi connected to the same network cannot answer ARP for it. Before this, the router could switch between the adapter and Wi-Fi, which stalled long-lived connections such as streaming apps (Netflix NW-2-5). The Java data path (Fast native transfer off) does not translate; with it, disconnect Wi-Fi from that network.
 
 For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boot receiver alone cannot restore a USB permission that Android has discarded.
 

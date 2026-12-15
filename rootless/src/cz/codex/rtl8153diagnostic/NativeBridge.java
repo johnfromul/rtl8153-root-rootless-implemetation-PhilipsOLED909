@@ -11,5 +11,11 @@ public final class NativeBridge {
     public static native void stop(long handle);
     public static native boolean send(long handle,byte[]frame);
     public static native long[] stats(long handle);
+    /** Feature bits; 1 = TUN/LAN address translation. Absent from the 0.6.1 native library. */
+    public static native int features();
+    /** Address assigned to tun0; translated to/from the LAN address. Call before run(). */
+    public static native void setTunAddress(long handle,int tunIp);
+    /** True when the loaded native library can translate the TUN address. */
+    public static boolean translatesTunAddress(){try{return (features()&1)!=0;}catch(UnsatisfiedLinkError e){return false;}}
     public static native void release(long handle);
 }
