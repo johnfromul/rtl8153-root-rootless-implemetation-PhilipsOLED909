@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.IntPredicate;
 
 /** Routes IPv4 packets between Android's TUN and a local ECM Ethernet adapter. */
 public final class EthernetVpnService extends VpnService {
@@ -55,6 +56,9 @@ public final class EthernetVpnService extends VpnService {
     private PerfStats metrics;
     private final Object nativeLock=new Object(),leaseLock=new Object();
     private long nativeHandle;
+    private static final long WIFI_CHECK_MS = 2000;
+    private static final int WIFI_LOSS_SAMPLES = 2;
+    private static final int WIFI_RECOVERY_SAMPLES = 3;
     private int tunIp;
     private Thread nativeControl;
     private static final class Peer {byte[]mac;long time;Peer(byte[]m){mac=m;time=SystemClock.elapsedRealtime();}}
@@ -117,10 +121,70 @@ public final class EthernetVpnService extends VpnService {
         synchronized(recoveryLock){if(wanted())try{recoveryLock.wait(ms);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
     }
     private void waitingState(String message){needsUserAction=true;if(!L.t(message).equals(status)){state(message);showNotification(L.t(message));}}
+    private boolean wifiValidated() {
+        ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+        for (Network network : manager.getAllNetworks()) {
+            NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+            if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return true;
+        }
+        return false;
+    }
+
+    private List<IntPredicate> systemIpv4Conflicts() {
+        List<IntPredicate> conflicts = new ArrayList<>();
+        ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+        for (Network network : manager.getAllNetworks()) {
+            NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+            if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) continue;
+            LinkProperties properties = manager.getLinkProperties(network);
+            if (properties == null) continue;
+            for (LinkAddress address : properties.getLinkAddresses()) {
+                if (address.getAddress() instanceof Inet4Address) {
+                    int length = address.getPrefixLength();
+                    int mask = length == 0 ? 0 : -1 << (32 - length);
+                    int subnet = IpConfig.parse(address.getAddress().getHostAddress()) & mask;
+                    conflicts.add(candidate -> (candidate & mask) == subnet);
+                }
+            }
+            for (InetAddress dns : properties.getDnsServers()) {
+                if (dns instanceof Inet4Address) {
+                    int address = IpConfig.parse(dns.getHostAddress());
+                    conflicts.add(candidate -> candidate == address);
+                }
+            }
+        }
+        return conflicts;
+    }
+
     private void supervise(){
         int failures=0;
+        int wifiLossSamples = 0;
+        SharedPreferences preferences = getSharedPreferences("ethernet", MODE_PRIVATE);
+        boolean wifiPrimary = preferences.getBoolean("wifi_primary", false);
+        boolean wifiFailover = wifiPrimary && !(Build.VERSION.SDK_INT >= 29 && isLockdownEnabled());
         try{
+            if (wifiPrimary && !wifiFailover) log(L.t("Blokování připojení bez VPN vyžaduje aktivní USB Ethernet."));
             while(wanted()){
+                if (wifiFailover) {
+                    if (wifiValidated()) {
+                        wifiLossSamples = 0;
+                        failures = 0;
+                        needsUserAction = false;
+                        String standby = "Wi-Fi je primární. USB Ethernet čeká jako záloha.";
+                        if (!standby.equals(statusSource)) {
+                            state(standby);
+                            showNotification(statusText());
+                        }
+                        pauseRecovery(WIFI_CHECK_MS);
+                        continue;
+                    }
+                    if (++wifiLossSamples < WIFI_LOSS_SAMPLES) {
+                        pauseRecovery(WIFI_CHECK_MS);
+                        continue;
+                    }
+                }
                 if(VpnService.prepare(this)!=null){waitingState("Pro obnovení potvrď VPN souhlas v aplikaci.");pauseRecovery(5000);continue;}
                 UsbManager usb=(UsbManager)getSystemService(USB_SERVICE);
                 UsbDevice d=null;
@@ -134,9 +198,10 @@ public final class EthernetVpnService extends VpnService {
                 outgoing.clear();peers.clear();waiting.clear();arpSent.clear();
                 txPackets=rxPackets=dropped=0;nativeControl=null;tunReader=null;metrics=null;
                 long began=SystemClock.elapsedRealtime();
-                runConnection(runningDevice);
+                runConnection(runningDevice, wifiFailover);
                 runningDevice=null;
                 if(!wanted())break;
+                if (wifiFailover && wifiValidated()) continue;
                 failures=SystemClock.elapsedRealtime()-began>30000?0:Math.min(failures+1,5);
                 long delay=Math.min(30000L,1000L<<failures);
                 waitingState(L.t("Obnovím spojení za ")+(delay/1000)+" s. "+status);
@@ -148,7 +213,7 @@ public final class EthernetVpnService extends VpnService {
         }
     }
     private void ensure()throws IOException{if(cancel||Thread.currentThread().isInterrupted())throw new IOException(L.t("Spojení zrušeno."));}
-    private void runConnection(String device){
+    private void runConnection(String device, boolean wifiFailover){
         FileInputStream input=null;FileOutputStream output=null;
         try{
             state("Připojuji USB Ethernet…");
@@ -163,7 +228,15 @@ public final class EthernetVpnService extends VpnService {
             pref.edit().putString("last_ip",IpConfig.text(config.ip)).putString("last_gateway",IpConfig.text(config.gateway)).putString("last_dns",config.dnsText()).putInt("last_prefix",config.prefix).apply();
             // The native path translates between tun0 and the LAN address, so Android never owns the LAN
             // address and Wi-Fi on the same LAN cannot answer ARP for it (see native/nat.h).
-            tunIp=pref.getBoolean("native_fast",true)&&NativeBridge.translatesTunAddress()?config.tunAddress():config.ip;
+            boolean fast = pref.getBoolean("native_fast", true);
+            boolean translates = fast && NativeBridge.translatesTunAddress();
+            String manualTun = pref.getBoolean("tun_auto", true) ? "" : pref.getString("tun_ip", "");
+            if ((wifiFailover || !manualTun.isEmpty()) && !translates) {
+                throw new IOException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
+            }
+            List<IntPredicate> reserved = translates ? systemIpv4Conflicts() : Collections.emptyList();
+            tunIp = translates ? config.tunAddress(manualTun,
+                    address -> reserved.stream().anyMatch(conflict -> conflict.test(address))) : config.ip;
             if(tunIp!=config.ip)log("TUN "+IpConfig.text(tunIp)+" ⇄ LAN "+IpConfig.text(config.ip));
             Builder b=new Builder().setSession("RTL8153 USB Ethernet").setMtu(1500).setBlocking(true)
                 .addAddress(IpConfig.text(tunIp),32).addRoute("0.0.0.0",0);
@@ -173,8 +246,8 @@ public final class EthernetVpnService extends VpnService {
             tun=b.establish();if(tun==null)throw new IOException(L.t("Android nevytvořil VPN rozhraní; zkontroluj VPN souhlas."));
             input=new FileInputStream(tun.getFileDescriptor());output=new FileOutputStream(tun.getFileDescriptor());
             metrics.begin();currentConfig=config;connected=true;nativeConnection=pref.getBoolean("native_fast",true);
-            if(pref.getBoolean("native_fast",true)){
-                runNative();
+            if(fast){
+                runNative(wifiFailover);
                 return;
             }
             final FileInputStream readStream=input;
@@ -327,12 +400,22 @@ public final class EthernetVpnService extends VpnService {
         super.onDestroy();
     }
 
-    private void runNative()throws IOException{
+    private void runNative(boolean wifiFailover)throws IOException{
         synchronized(nativeLock){nativeHandle=NativeBridge.create(link.fileDescriptor(),tun.getFd(),link.inputEndpoint(),link.outputEndpoint(),link.mac,config.ip,config.prefix,config.gateway);if(tunIp!=config.ip)NativeBridge.setTunAddress(nativeHandle,tunIp);}
         state(L.t("Připojeno (nativní USB): ")+config.summary());
         log(L.t("Nativní cesta: tři přenosová vlákna, 256 asynchronních USB RX požadavků, 128 TX bufferů, řízení toku bez zahazování při zaplnění."));
+        if (wifiFailover) showNotification(L.t("USB Ethernet je aktivní záloha."));
         nativeControl=new Thread(()->{
+            int wifiRecoverySamples = 0;
             try{while(!cancel){
+                if (wifiFailover) {
+                    wifiRecoverySamples = wifiValidated() ? wifiRecoverySamples + 1 : 0;
+                    if (wifiRecoverySamples >= WIFI_RECOVERY_SAMPLES) {
+                        log(L.t("Wi-Fi je znovu dostupná. Vypínám záložní USB Ethernet."));
+                        disconnectSession();
+                        return;
+                    }
+                }
                 UsbManager usb=(UsbManager)getSystemService(USB_SERVICE);
                 if(!usb.getDeviceList().containsKey(runningDevice))throw new IOException(L.t("USB adaptér byl odpojen."));
                 synchronized(leaseLock){renewLease();}

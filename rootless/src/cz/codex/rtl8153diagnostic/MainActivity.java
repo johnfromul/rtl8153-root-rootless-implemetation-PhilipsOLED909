@@ -357,8 +357,27 @@ public final class MainActivity extends Activity {
         if(EthernetVpnService.active)return;
         SharedPreferences p=getSharedPreferences("ethernet",MODE_PRIVATE);
         ScrollView scroll=new ScrollView(this);LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(18),dp(8),dp(18),dp(8));scroll.addView(box);
-        Switch automatic=new Switch(this);automatic.setText(L.t("Automaticky z DHCP"));automatic.setChecked(p.getBoolean("dhcp",true));box.addView(automatic);
+        box.addView(text(L.t("Priorita připojení"),14));
+        RadioGroup priority = new RadioGroup(this);
+        RadioButton usbPrimary = new RadioButton(this);
+        usbPrimary.setId(View.generateViewId());
+        usbPrimary.setText(L.t("USB Ethernet primární"));
+        priority.addView(usbPrimary);
+        RadioButton wifiBackup = new RadioButton(this);
+        wifiBackup.setId(View.generateViewId());
+        wifiBackup.setText(L.t("Wi-Fi primární, USB Ethernet jako záloha"));
+        priority.addView(wifiBackup);
+        priority.check(p.getBoolean("wifi_primary", false) ? wifiBackup.getId() : usbPrimary.getId());
+        box.addView(priority);
         Switch fast=new Switch(this);fast.setText(L.t("Nativní rychlý přenos (asynchronní USB)"));fast.setChecked(p.getBoolean("native_fast",true));box.addView(fast);
+        Switch tunAuto = new Switch(this);
+        tunAuto.setText(L.t("Automatická adresa TUN"));
+        tunAuto.setChecked(p.getBoolean("tun_auto", true));
+        box.addView(tunAuto);
+        EditText tunAddress = settingField(box, L.t("Ruční IP adresa TUN"), p.getString("tun_ip", ""));
+        tunAddress.setEnabled(!tunAuto.isChecked());
+        tunAuto.setOnCheckedChangeListener((view, enabled) -> tunAddress.setEnabled(!enabled));
+        Switch automatic=new Switch(this);automatic.setText(L.t("Automaticky z DHCP"));automatic.setChecked(p.getBoolean("dhcp",true));box.addView(automatic);
         box.addView(text(L.t("Ručně zadej volnou adresu ve své síti, ideálně mimo DHCP rozsah nebo rezervovanou v routeru."),14));
         EditText ip=settingField(box,L.t("IP adresa"),p.getString("ip",""));
         EditText prefix=settingField(box,L.t("Prefix nebo maska (24 nebo 255.255.255.0)"),p.getString("prefix","24"));
@@ -387,8 +406,20 @@ public final class MainActivity extends Activity {
             });
         }
         dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{
-            try{if(!automatic.isChecked())IpConfig.manual(ip.getText().toString(),prefix.getText().toString(),gateway.getText().toString(),dns.getText().toString());
-                p.edit().putBoolean("dhcp",automatic.isChecked()).putBoolean("native_fast",fast.isChecked()).putString("ip",ip.getText().toString().trim()).putString("prefix",prefix.getText().toString().trim())
+            try{
+                boolean wifiPrimary = priority.getCheckedRadioButtonId() == wifiBackup.getId();
+                String tunValue = tunAddress.getText().toString().trim();
+                if ((wifiPrimary || !tunAuto.isChecked()) && !fast.isChecked()) {
+                    throw new IllegalArgumentException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
+                }
+                if (!tunAuto.isChecked()) IpConfig.parseTunAddress(tunValue);
+                if (!automatic.isChecked()) {
+                    IpConfig lan = IpConfig.manual(ip.getText().toString(),prefix.getText().toString(),gateway.getText().toString(),dns.getText().toString());
+                    if (!tunAuto.isChecked()) lan.tunAddress(tunValue, address -> false);
+                }
+                p.edit().putBoolean("wifi_primary", wifiPrimary)
+                    .putBoolean("tun_auto", tunAuto.isChecked()).putString("tun_ip", tunValue)
+                    .putBoolean("dhcp",automatic.isChecked()).putBoolean("native_fast",fast.isChecked()).putString("ip",ip.getText().toString().trim()).putString("prefix",prefix.getText().toString().trim())
                     .putString("gateway",gateway.getText().toString().trim()).putString("dns",dns.getText().toString().trim()).apply();
                 verdictView.setText(automatic.isChecked()?L.t("Uloženo: automatická konfigurace DHCP."):L.t("Uloženo: ruční IPv4 konfigurace."));dialog.dismiss();
             }catch(IllegalArgumentException e){error.setText(e.getMessage());}

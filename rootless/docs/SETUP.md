@@ -8,6 +8,15 @@ Open **IP settings**. Choose DHCP, or use an unused address on your own network,
 
 **Fast native transfer (asynchronous USB)** is the recommended data path. After connecting, use **Check internet** to verify DNS and an HTTPS response.
 
+### Connection priority and TUN address
+
+Open **IP settings** while the app is disconnected. **USB Ethernet primary** starts the bridge when you select **Connect Ethernet**. **Wi-Fi primary, USB Ethernet backup** keeps the app on standby while Android reports a validated Wi-Fi connection. Select **Connect Ethernet** to arm it. After Wi-Fi fails the app starts the bridge, and after Wi-Fi is stable again it closes the bridge. Android’s connectivity validation may take time to detect an internet outage while Wi-Fi remains associated.
+
+Leave **Block connections without VPN** off when using Wi-Fi priority. Android VPN lockdown requires the USB tunnel to stay active. When no system network is available, how apps report or use VPN connectivity can vary by device.
+
+**Automatic TUN address** chooses a private IPv4 address for the local VPN interface. To set it manually, turn that option off and enter an RFC 1918 IPv4 address outside the local subnets and DNS addresses. The USB adapter's **DHCP** or manual LAN configuration is set independently. Wi-Fi failover and a manual TUN address require **Fast native transfer** with an updated native library.
+
+
 The app uses a local VPN interface. It does not connect to a remote VPN server and does not encrypt local Ethernet traffic by itself. It occupies the device's VPN slot while connected.
 
 ## Saved connection state

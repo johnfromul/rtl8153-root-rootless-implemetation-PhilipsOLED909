@@ -187,4 +187,17 @@
   <string name="text_57c89e74cf3f" formatted="false">"DHCP callback allocation failed"</string>
   <string name="text_81f6cbe4253b" formatted="false">"DHCP callback missing"</string>
   <string name="app_name">"RTL8153 Diagnostics"</string>
+  <string name="text_a6b48adbf011" formatted="false">"Connection priority"</string>
+  <string name="text_d959f64607a7" formatted="false">"USB Ethernet primary"</string>
+  <string name="text_d5cb87b1501d" formatted="false">"Wi-Fi primary, USB Ethernet backup"</string>
+  <string name="text_f6b3cb368844" formatted="false">"Automatic TUN address"</string>
+  <string name="text_aaad33a79313" formatted="false">"Manual TUN IP address"</string>
+  <string name="text_501040699415" formatted="false">"Enter a private IPv4 address for TUN."</string>
+  <string name="text_496d29d3fe1a" formatted="false">"The TUN address conflicts with a local network or DNS."</string>
+  <string name="text_12a6a4fdaf84" formatted="false">"No automatic TUN address is available. Enter one manually."</string>
+  <string name="text_733f94983823" formatted="false">"Manual TUN addressing and Wi-Fi failover require the updated native transfer path."</string>
+  <string name="text_d6c443003898" formatted="false">"Wi-Fi is primary. USB Ethernet is standing by."</string>
+  <string name="text_08550c3d09ae" formatted="false">"USB Ethernet backup is active."</string>
+  <string name="text_fbd92187b943" formatted="false">"Wi-Fi is available again. Stopping USB Ethernet backup."</string>
+  <string name="text_462045fdb357" formatted="false">"Blocking connections without VPN requires USB Ethernet to stay active."</string>
 </resources>

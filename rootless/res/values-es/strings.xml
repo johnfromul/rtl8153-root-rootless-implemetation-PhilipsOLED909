@@ -187,4 +187,17 @@
   <string name="text_57c89e74cf3f" formatted="false">"No se pudo asignar la devolución de llamada DHCP"</string>
   <string name="text_81f6cbe4253b" formatted="false">"Falta la devolución de llamada DHCP"</string>
   <string name="app_name">"Diagnóstico RTL8153"</string>
+  <string name="text_a6b48adbf011" formatted="false">"Prioridad de conexión"</string>
+  <string name="text_d959f64607a7" formatted="false">"Ethernet USB principal"</string>
+  <string name="text_d5cb87b1501d" formatted="false">"Wi-Fi principal, Ethernet USB de respaldo"</string>
+  <string name="text_f6b3cb368844" formatted="false">"Dirección TUN automática"</string>
+  <string name="text_aaad33a79313" formatted="false">"Dirección IP TUN manual"</string>
+  <string name="text_501040699415" formatted="false">"Introduce una dirección IPv4 privada para TUN."</string>
+  <string name="text_496d29d3fe1a" formatted="false">"La dirección TUN entra en conflicto con una red local o el DNS."</string>
+  <string name="text_12a6a4fdaf84" formatted="false">"No hay una dirección TUN automática disponible. Introdúcela manualmente."</string>
+  <string name="text_733f94983823" formatted="false">"La dirección TUN manual y el respaldo de Wi-Fi requieren la transferencia nativa actualizada."</string>
+  <string name="text_d6c443003898" formatted="false">"Wi-Fi es la conexión principal. Ethernet USB está en espera."</string>
+  <string name="text_08550c3d09ae" formatted="false">"El respaldo por Ethernet USB está activo."</string>
+  <string name="text_fbd92187b943" formatted="false">"Wi-Fi vuelve a estar disponible. Se detiene el respaldo por Ethernet USB."</string>
+  <string name="text_462045fdb357" formatted="false">"El bloqueo de conexiones sin VPN requiere que Ethernet USB esté activo."</string>
 </resources>

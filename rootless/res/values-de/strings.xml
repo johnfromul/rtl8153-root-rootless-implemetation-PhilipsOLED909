@@ -187,4 +187,17 @@
   <string name="text_57c89e74cf3f" formatted="false">"DHCP-Callback konnte nicht reserviert werden"</string>
   <string name="text_81f6cbe4253b" formatted="false">"DHCP-Callback fehlt"</string>
   <string name="app_name">"RTL8153 Diagnose"</string>
+  <string name="text_a6b48adbf011" formatted="false">"Verbindungspriorität"</string>
+  <string name="text_d959f64607a7" formatted="false">"USB-Ethernet bevorzugen"</string>
+  <string name="text_d5cb87b1501d" formatted="false">"WLAN bevorzugen, USB-Ethernet als Reserve"</string>
+  <string name="text_f6b3cb368844" formatted="false">"Automatische TUN-Adresse"</string>
+  <string name="text_aaad33a79313" formatted="false">"Manuelle TUN-IP-Adresse"</string>
+  <string name="text_501040699415" formatted="false">"Private IPv4-Adresse für TUN eingeben."</string>
+  <string name="text_496d29d3fe1a" formatted="false">"Die TUN-Adresse kollidiert mit einem lokalen Netz oder DNS."</string>
+  <string name="text_12a6a4fdaf84" formatted="false">"Keine automatische TUN-Adresse verfügbar. Adresse manuell eingeben."</string>
+  <string name="text_733f94983823" formatted="false">"Manuelle TUN-Adresse und WLAN-Ausfallsicherung erfordern den aktuellen nativen Transfer."</string>
+  <string name="text_d6c443003898" formatted="false">"WLAN ist aktiv. USB-Ethernet steht als Reserve bereit."</string>
+  <string name="text_08550c3d09ae" formatted="false">"USB-Ethernet ist als Reserve aktiv."</string>
+  <string name="text_fbd92187b943" formatted="false">"WLAN ist wieder verfügbar. USB-Ethernet wird beendet."</string>
+  <string name="text_462045fdb357" formatted="false">"Das Sperren von Verbindungen ohne VPN erfordert aktives USB-Ethernet."</string>
 </resources>

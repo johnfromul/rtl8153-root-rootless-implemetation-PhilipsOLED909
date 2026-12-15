@@ -10,6 +10,11 @@ public final class LanPacketsTest {
         check(c.tunAddress()==IpConfig.parse("10.111.0.2"),"TUN address outside the LAN");
         check(IpConfig.manual("10.111.0.50","16","10.111.0.1","1.1.1.1").tunAddress()==IpConfig.parse("172.31.254.2"),"TUN address skips a LAN that contains it");
         check(IpConfig.manual("192.168.1.200","24","192.168.1.1","10.111.0.2").tunAddress()==IpConfig.parse("172.31.254.2"),"TUN address skips DNS servers");
+        check(c.tunAddress("10.55.2.7", address -> false)==IpConfig.parse("10.55.2.7"),"Manual private TUN address");
+        check(c.tunAddress("", address -> address==IpConfig.parse("10.111.0.2"))==IpConfig.parse("172.31.254.2"),"Auto TUN skips a Wi-Fi conflict");
+        invalid(()->c.tunAddress("192.168.1.80", address -> false));
+        invalid(()->c.tunAddress("8.8.8.8", address -> false));
+        invalid(()->c.tunAddress("10.55.2.7", address -> true));
         invalid(()->IpConfig.parse("1.2.3.256"));invalid(()->IpConfig.parse("1.2.3"));invalid(()->IpConfig.prefix("255.0.255.0"));
         invalid(()->IpConfig.manual("192.168.1.0","24","192.168.1.1","1.1.1.1"));
         invalid(()->IpConfig.manual("192.168.1.255","24","192.168.1.1","1.1.1.1"));

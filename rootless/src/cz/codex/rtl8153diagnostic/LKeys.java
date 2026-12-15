@@ -189,6 +189,19 @@ final class LKeys {
         m.put("DHCP handler rejected configuration","text_efde3155aeb2");
         m.put("DHCP callback allocation failed","text_57c89e74cf3f");
         m.put("DHCP callback missing","text_81f6cbe4253b");
+        m.put("Priorita připojení","text_a6b48adbf011");
+        m.put("USB Ethernet primární","text_d959f64607a7");
+        m.put("Wi-Fi primární, USB Ethernet jako záloha","text_d5cb87b1501d");
+        m.put("Automatická adresa TUN","text_f6b3cb368844");
+        m.put("Ruční IP adresa TUN","text_aaad33a79313");
+        m.put("Pro TUN zadej privátní IPv4 adresu.","text_501040699415");
+        m.put("Adresa TUN koliduje s místní sítí nebo DNS.","text_496d29d3fe1a");
+        m.put("Nebyla nalezena volná adresa TUN. Zadej ji ručně.","text_12a6a4fdaf84");
+        m.put("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos.","text_733f94983823");
+        m.put("Wi-Fi je primární. USB Ethernet čeká jako záloha.","text_d6c443003898");
+        m.put("USB Ethernet je aktivní záloha.","text_08550c3d09ae");
+        m.put("Wi-Fi je znovu dostupná. Vypínám záložní USB Ethernet.","text_fbd92187b943");
+        m.put("Blokování připojení bez VPN vyžaduje aktivní USB Ethernet.","text_462045fdb357");
         KEYS=Collections.unmodifiableMap(m);
     }
     static String key(String source){return KEYS.get(source);}
