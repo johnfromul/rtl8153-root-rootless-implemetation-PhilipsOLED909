@@ -77,13 +77,13 @@ Check the full kernel with `adb shell uname -r` and install the ZIP for that exa
 
 ## Rootless app
 
-The `rootless/` directory contains the source for **0.6.1**, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
+The `rootless/` directory contains the source for **0.6.2**, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
 
 - [App overview and setup](rootless/README.md)
 - [Build instructions](rootless/BUILDING.md)
 - [Firmware 228.214 test results](rootless/docs/TESTING.md#root-free-v061-on-firmware-228214--verified-6-november-2026)
 - [Recovery and permissions](rootless/docs/SETUP.md)
-- [Signed APK v0.6.1](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.1)
+- [Signed APK v0.6.2](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.2)
 
 ```sh
 cd rootless
@@ -98,7 +98,7 @@ The app uses a **local** VPN interface; it does not send traffic to a remote VPN
 |---|---|
 | `root/` | Official-driver downloader, guarded native restore scripts and tests |
 | `root/magisk/` | Persistent native Ethernet module builder, guard tests and [published package sources](root/magisk/releases/README.md) |
-| `rootless/` | Android 0.6.1 app sources and portable build/test tools |
+| `rootless/` | Android 0.6.2 app sources and portable build/test tools |
 | `docs/ROOT-SETUP.md` | Native setup, wipe recovery and ADB troubleshooting |
 | `docs/VALIDATION.md` | What was tested and what remains unverified |
 | `verification/` | Public ABI and benchmark summary without private network logs |

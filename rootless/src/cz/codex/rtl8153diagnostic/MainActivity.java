@@ -146,13 +146,13 @@ public final class MainActivity extends Activity {
     private void line(String s) { log.append(s).append('\n'); logView.setText(log.toString()); }
     private void newReport() {
         report = new JSONObject(); log.setLength(0);
-        put(report, "app_version", "0.6.1"); put(report, "time", new Date().toString());
+        put(report, "app_version", "0.6.2"); put(report, "time", new Date().toString());
         put(report, "android_release", Build.VERSION.RELEASE); put(report, "sdk", Build.VERSION.SDK_INT);
         put(report, "model", Build.MODEL); put(report, "build_display", Build.DISPLAY);
         put(report, "build_fingerprint", Build.FINGERPRINT); put(report, "supported_abis", Arrays.toString(Build.SUPPORTED_ABIS));
         put(report, "usb_host_feature", getPackageManager().hasSystemFeature("android.hardware.usb.host"));
         put(report, "ethernet_feature", getPackageManager().hasSystemFeature("android.hardware.ethernet"));
-        line(L.t("RTL8153 Diagnostika 0.6.1")); line("Android " + Build.VERSION.RELEASE + " / SDK " + Build.VERSION.SDK_INT + " / " + Build.MODEL);
+        line(L.t("RTL8153 Diagnostika 0.6.2")); line("Android " + Build.VERSION.RELEASE + " / SDK " + Build.VERSION.SDK_INT + " / " + Build.MODEL);
         line(L.t("Sestavení: ") + Build.DISPLAY);
         try (BufferedReader reader = new BufferedReader(new FileReader("/proc/version"))) {
             String kernel = reader.readLine(); put(report, "kernel_version", kernel); line("Kernel: " + kernel);

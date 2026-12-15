@@ -173,7 +173,7 @@
   <string name="text_b5eb492e5e61" formatted="false">" USB-bcd=%04x VID:PID=%04x:%04x konfigurací=%d"</string>
   <string name="text_ddfa670f3012" formatted="false">"Obnova alt "</string>
   <string name="text_2c6fa21c6a98" formatted="false">"RTL8153 Diagnostika"</string>
-  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnostika 0.6.1"</string>
+  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnostika 0.6.2"</string>
   <string name="text_63afa394788c" formatted="false">"USB or TUN disconnected"</string>
   <string name="text_1af911a95c1f" formatted="false">"TUN disconnected"</string>
   <string name="text_45e71833645a" formatted="false">"TUN closed"</string>
