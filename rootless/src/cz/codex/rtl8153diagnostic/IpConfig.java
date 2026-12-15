@@ -22,6 +22,12 @@ public final class IpConfig {
         throw new IllegalArgumentException(L.t("Prefix musí být 1 až 30, případně zadej masku 255.255.255.0."));
     }
     public boolean local(int n) {return (n&mask())==(ip&mask());}
+    /** Address for tun0 when the native bridge translates it: private, outside this LAN and not a DNS server,
+     *  so nothing on the LAN ever asks for it and no other interface (Wi-Fi) can claim the LAN address. */
+    public int tunAddress() {
+        for(String s:new String[]{"10.111.0.2","172.31.254.2","192.168.254.2"}){int a=parse(s);if(!local(a)&&!dns.contains(a))return a;}
+        return ip;
+    }
     public void validate() {
         if(prefix<1 || prefix>30 || !unicast(ip) || !unicast(gateway)) throw new IllegalArgumentException(L.t("Neplatná IP adresa, prefix nebo brána."));
         if(ip==(ip&mask()) || ip==(ip|~mask())) throw new IllegalArgumentException(L.t("IP nesmí být adresa sítě nebo broadcast."));

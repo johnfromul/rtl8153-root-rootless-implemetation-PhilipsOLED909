@@ -7,6 +7,9 @@ public final class LanPacketsTest {
         IpConfig c=IpConfig.manual("192.168.1.200","255.255.255.0","192.168.1.1","1.1.1.1, 8.8.8.8");
         check(c.prefix==24&&c.dns.size()==2&&c.local(IpConfig.parse("192.168.1.42")),"Static config and local routing");
         check(!c.local(IpConfig.parse("8.8.8.8")),"External routing through gateway");
+        check(c.tunAddress()==IpConfig.parse("10.111.0.2"),"TUN address outside the LAN");
+        check(IpConfig.manual("10.111.0.50","16","10.111.0.1","1.1.1.1").tunAddress()==IpConfig.parse("172.31.254.2"),"TUN address skips a LAN that contains it");
+        check(IpConfig.manual("192.168.1.200","24","192.168.1.1","10.111.0.2").tunAddress()==IpConfig.parse("172.31.254.2"),"TUN address skips DNS servers");
         invalid(()->IpConfig.parse("1.2.3.256"));invalid(()->IpConfig.parse("1.2.3"));invalid(()->IpConfig.prefix("255.0.255.0"));
         invalid(()->IpConfig.manual("192.168.1.0","24","192.168.1.1","1.1.1.1"));
         invalid(()->IpConfig.manual("192.168.1.255","24","192.168.1.1","1.1.1.1"));

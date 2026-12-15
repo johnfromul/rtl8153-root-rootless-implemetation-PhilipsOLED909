@@ -33,7 +33,9 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 4. Open **IP settings** and select DHCP or enter a valid manual configuration. Keep **Fast native transfer** enabled.
 5. Select **Connect Ethernet**, then **Check internet**.
 
-The connection uses one Android VPN slot. While connected, eligible IPv4 application traffic is routed through USB Ethernet. Wi-Fi may stay connected as a fallback.
+The connection uses one Android VPN slot and routes eligible IPv4 traffic through USB Ethernet. To keep Wi-Fi connected to the same LAN without the bridge's Ethernet address being claimed over Wi-Fi, enable **Fast native transfer** and use an APK with the updated native library. For a source build, use [`build.py --ndk`](BUILDING.md#full-source-build). The bridge gives the TUN interface a separate IPv4 address (normally `10.111.0.2`) and translates packets between that address and the Ethernet address. A log entry such as `TUN 10.111.0.2 ⇄ LAN 192.168.1.30` confirms that translation is enabled.
+
+The published v0.6.1 APK, builds using `--native-apk` with that release, and the Java path (**Fast native transfer** off) retain the original behavior. With any of those, avoid keeping Wi-Fi and the USB Ethernet bridge on the same LAN. Android may also require an active underlying network for apps to use the VPN. If disconnecting Wi-Fi causes apps to report no network, use the updated native build with Wi-Fi connected.
 
 For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boot receiver alone cannot restore a USB permission that Android has discarded.
 
