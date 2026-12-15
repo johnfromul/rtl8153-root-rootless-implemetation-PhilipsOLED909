@@ -176,7 +176,7 @@ final class LKeys {
         m.put(" USB-bcd=%04x VID:PID=%04x:%04x konfigurací=%d","text_b5eb492e5e61");
         m.put("Obnova alt ","text_ddfa670f3012");
         m.put("RTL8153 Diagnostika","text_2c6fa21c6a98");
-        m.put("RTL8153 Diagnostika 0.6.2","text_9b14c60b3faf");
+        m.put("RTL8153 Diagnostika 0.6.3","text_9b14c60b3faf");
         m.put("USB or TUN disconnected","text_63afa394788c");
         m.put("TUN disconnected","text_1af911a95c1f");
         m.put("TUN closed","text_45e71833645a");

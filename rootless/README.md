@@ -4,7 +4,7 @@
 
 This app was developed and tested on a **Philips 65OLED909 running Android 14**. It provides an alternative USB Ethernet path when the TV firmware does not include a working RTL8153 kernel driver. Despite the requested repository name `RT8153`, the supported chipset is **RTL8153**.
 
-**[Download the latest release](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.2)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
+**[Download the latest release](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.3)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
 
 ## How it works
 
@@ -27,7 +27,7 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 
 ## Quick start
 
-1. Download and install the signed APK from [v0.6.2](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.2).
+1. Download and install the signed APK from [v0.6.3](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.3).
 2. Connect a compatible RTL8153 adapter and an Ethernet cable.
 3. Open the app and approve the Android USB and VPN dialogs.
 4. Open **IP settings** and select DHCP or enter a valid manual configuration. Keep **Fast native transfer** enabled.
@@ -41,14 +41,14 @@ For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boo
 
 ## Tested TV software
 
-| Component | Configuration used to test the v0.6.2 networking change |
+| Component | Configuration tested with the v0.6.3 changes |
 |---|---|
 | TV | Philips 65OLED909/12 |
 | Operating system | Android 14 |
 | Philips firmware | `TPM231WW_R.201.100.228.214` |
 | Linux kernel | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` |
 
-With Wi-Fi on the same LAN and an RTL8153 in CDC ECM mode, the TV passed DHCP, DNS and HTTPS checks. Only the USB adapter answered ten ARP probes for the bridge address. A 30-second LAN TCP transfer delivered 300 MiB with zero USB errors reported. Reboot recovery was outside this test. For earlier builds and firmware, see [testing details](docs/TESTING.md).
+On this TV, USB Ethernet primary passed DHCP, DNS and HTTPS with Wi-Fi active and a manual TUN address. In Wi-Fi primary mode, turning Wi-Fi off brought up the USB backup on an automatically selected TUN address. DHCP, DNS and HTTPS passed with Wi-Fi off, and the USB tunnel closed after Wi-Fi returned. See [connection priority and TUN settings](docs/SETUP.md#connection-priority-and-tun-address). For earlier builds and firmware, see [testing details](docs/TESTING.md).
 
 ## Compatibility and limits
 
