@@ -200,4 +200,21 @@
   <string name="text_08550c3d09ae" formatted="false">"El respaldo por Ethernet USB está activo."</string>
   <string name="text_fbd92187b943" formatted="false">"Wi-Fi vuelve a estar disponible. Se detiene el respaldo por Ethernet USB."</string>
   <string name="text_462045fdb357" formatted="false">"El bloqueo de conexiones sin VPN requiere que Ethernet USB esté activo."</string>
+  <string name="text_9da1ab8d30af" formatted="false">"Ethernet integrado de respaldo"</string>
+  <string name="text_e8ca2d1844a4" formatted="false">"Wi-Fi de respaldo"</string>
+  <string name="text_0fdaf2c76551" formatted="false">"Wi-Fi → aplicaciones"</string>
+  <string name="text_227462d7991b" formatted="false">"RTL8153 → aplicaciones"</string>
+  <string name="text_97298c3ada8d" formatted="false">"Si falla el Wi-Fi → RTL8153"</string>
+  <string name="text_e2762f78f4c0" formatted="false">"Si falla el RTL8153 → "</string>
+  <string name="text_0bb5b63d7f77" formatted="false">"Tras recuperarse → RTL8153"</string>
+  <string name="text_ccf2d387328b" formatted="false">"Ethernet integrado o Wi-Fi"</string>
+  <string name="text_706f4a1bb66e" formatted="false">"Ethernet integrado"</string>
+  <string name="text_02adb575e526" formatted="false">"Se perdió la conexión RTL8153. Cambiando a la red de respaldo."</string>
+  <string name="text_baa382e2766c" formatted="false">"Red de respaldo activa. Comprobando si vuelve el RTL8153."</string>
+  <string name="text_bfbbb5824181" formatted="false">"Red de respaldo activa. Esperando a que vuelva el RTL8153."</string>
+  <string name="text_05fb1744f279" formatted="false">"La puerta de enlace por RTL8153 no responde."</string>
+  <string name="text_2a1ed01ad05f" formatted="false">"Internet por RTL8153 todavía no responde."</string>
+  <string name="text_493837e1e455" formatted="false">"Conectividad RTL8153 comprobada. Iniciando el túnel USB."</string>
+  <string name="text_35c876f9aa9f" formatted="false">"RTL8153 es la conexión principal."</string>
+  <string name="text_34b3ccaf9e1e" formatted="false">"El respaldo para RTL8153 requiere la transferencia nativa actualizada."</string>
 </resources>

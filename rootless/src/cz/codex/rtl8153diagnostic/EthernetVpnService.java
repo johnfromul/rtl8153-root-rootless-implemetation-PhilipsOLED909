@@ -61,6 +61,8 @@ public final class EthernetVpnService extends VpnService {
     private static final int WIFI_RECOVERY_SAMPLES = 3;
     private int tunIp;
     private Thread nativeControl;
+    private Thread usbHealth;
+    private static final String[] USB_PROBE_HOSTS = {"1.1.1.1", "8.8.8.8"};
     private static final class Peer {byte[]mac;long time;Peer(byte[]m){mac=m;time=SystemClock.elapsedRealtime();}}
     public static synchronized String logText(){return history.toString();}
     private void log(String s){
@@ -122,14 +124,109 @@ public final class EthernetVpnService extends VpnService {
     }
     private void waitingState(String message){needsUserAction=true;if(!L.t(message).equals(status)){state(message);showNotification(L.t(message));}}
     private boolean wifiValidated() {
+        return validatedBackup(false, true);
+    }
+
+    private boolean validatedBackup(boolean ethernet, boolean wifi) {
+        if (!ethernet && !wifi) return false;
         ConnectivityManager manager = getSystemService(ConnectivityManager.class);
         for (Network network : manager.getAllNetworks()) {
             NetworkCapabilities caps = manager.getNetworkCapabilities(network);
-            if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return true;
+            if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                    || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) continue;
+            if (ethernet && caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                    || wifi && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return true;
         }
         return false;
+    }
+
+    private void monitorUsb(ParcelFileDescriptor session, boolean ethernet, boolean wifi) {
+        usbHealth = new Thread(() -> {
+            ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+            int failures = 0;
+            try {
+                while (!cancel && tun == session) {
+                    Thread.sleep(2500);
+                    if (cancel || tun != session) return;
+                    Network network = manager.getActiveNetwork();
+                    NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+                    if (!validatedBackup(ethernet, wifi) || caps == null
+                            || !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                        failures = 0;
+                        continue;
+                    }
+                    boolean reachable = false;
+                    for (String host : USB_PROBE_HOSTS) {
+                        try (Socket socket = network.getSocketFactory().createSocket()) {
+                            socket.connect(new InetSocketAddress(host, 443), 1500);
+                            reachable = true;
+                            break;
+                        } catch (IOException ignored) {
+                            if (cancel || tun != session) return;
+                        }
+                    }
+                    failures = reachable ? 0 : failures + 1;
+                    if (failures < 2) continue;
+                    synchronized (nativeLock) {
+                        if (!cancel && tun == session && validatedBackup(ethernet, wifi)) {
+                            log(L.t("RTL8153 ztratil připojení. Přecházím na záložní síť."));
+                            disconnectSession();
+                            return;
+                        }
+                    }
+                }
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+            }
+        }, "usb-failover-health");
+        usbHealth.start();
+    }
+
+    // Before establishing a VPN, prove that a TCP reply arrives through the USB adapter itself.
+    private void verifyUsbBeforeTakeover() throws IOException {
+        state("Záložní síť aktivní. Ověřuji návrat RTL8153.");
+        showNotification(statusText());
+        byte[] frame = new byte[16384];
+        byte[] gatewayMac = null;
+        link.send(LanPackets.arp(link.mac, config.ip, config.gateway, null, false));
+        long end = SystemClock.elapsedRealtime() + 1800;
+        while (SystemClock.elapsedRealtime() < end) {
+            ensure();
+            int length = link.receive(frame, 150);
+            if (LanPackets.validArp(frame, length) && LanPackets.u16(frame, 20) == 2
+                    && LanPackets.i32(frame, 28) == config.gateway
+                    && LanPackets.i32(frame, 38) == config.ip) {
+                gatewayMac = Arrays.copyOfRange(frame, 22, 28);
+                break;
+            }
+        }
+        if (gatewayMac == null) throw new IOException(L.t("Brána přes RTL8153 neodpovídá."));
+        SecureRandom random = new SecureRandom();
+        int port = 60000 + random.nextInt(5000);
+        int sequence = random.nextInt();
+        for (int i = 0; i < USB_PROBE_HOSTS.length; i++) {
+            int remote = IpConfig.parse(USB_PROBE_HOSTS[i]);
+            link.send(LanPackets.tcpProbe(link.mac, gatewayMac, config.ip, remote, port + i, sequence, 2));
+        }
+        end = SystemClock.elapsedRealtime() + 2500;
+        while (SystemClock.elapsedRealtime() < end) {
+            ensure();
+            int length = link.receive(frame, 150);
+            if (length < 0) continue;
+            if (LanPackets.validArp(frame, length) && LanPackets.u16(frame, 20) == 1
+                    && LanPackets.i32(frame, 38) == config.ip) {
+                link.send(LanPackets.arp(link.mac, config.ip, LanPackets.i32(frame, 28),
+                        Arrays.copyOfRange(frame, 22, 28), true));
+            }
+            for (int i = 0; i < USB_PROBE_HOSTS.length; i++) {
+                int remote = IpConfig.parse(USB_PROBE_HOSTS[i]);
+                if (!LanPackets.tcpProbeReply(frame, length, config.ip, remote, port + i, sequence)) continue;
+                link.send(LanPackets.tcpProbe(link.mac, gatewayMac, config.ip, remote, port + i, sequence + 1, 4));
+                log(L.t("Konektivita RTL8153 ověřena. Zapínám USB tunel."));
+                return;
+            }
+        }
+        throw new IOException(L.t("Internet přes RTL8153 zatím neodpovídá."));
     }
 
     private List<IntPredicate> systemIpv4Conflicts() {
@@ -163,9 +260,13 @@ public final class EthernetVpnService extends VpnService {
         int wifiLossSamples = 0;
         SharedPreferences preferences = getSharedPreferences("ethernet", MODE_PRIVATE);
         boolean wifiPrimary = preferences.getBoolean("wifi_primary", false);
-        boolean wifiFailover = wifiPrimary && !(Build.VERSION.SDK_INT >= 29 && isLockdownEnabled());
+        boolean lockdown = Build.VERSION.SDK_INT >= 29 && isLockdownEnabled();
+        boolean wifiFailover = wifiPrimary && !lockdown;
+        boolean backupLan = !wifiPrimary && !lockdown && preferences.getBoolean("usb_backup_lan", false);
+        boolean backupWifi = !wifiPrimary && !lockdown && preferences.getBoolean("usb_backup_wifi", false);
         try{
-            if (wifiPrimary && !wifiFailover) log(L.t("Blokování připojení bez VPN vyžaduje aktivní USB Ethernet."));
+            if (lockdown && (wifiPrimary || preferences.getBoolean("usb_backup_lan", false)
+                    || preferences.getBoolean("usb_backup_wifi", false))) log(L.t("Blokování připojení bez VPN vyžaduje aktivní USB Ethernet."));
             while(wanted()){
                 if (wifiFailover) {
                     if (wifiValidated()) {
@@ -198,13 +299,19 @@ public final class EthernetVpnService extends VpnService {
                 outgoing.clear();peers.clear();waiting.clear();arpSent.clear();
                 txPackets=rxPackets=dropped=0;nativeControl=null;tunReader=null;metrics=null;
                 long began=SystemClock.elapsedRealtime();
-                runConnection(runningDevice, wifiFailover);
+                runConnection(runningDevice, wifiFailover, backupLan, backupWifi);
                 runningDevice=null;
                 if(!wanted())break;
                 if (wifiFailover && wifiValidated()) continue;
                 failures=SystemClock.elapsedRealtime()-began>30000?0:Math.min(failures+1,5);
                 long delay=Math.min(30000L,1000L<<failures);
-                waitingState(L.t("Obnovím spojení za ")+(delay/1000)+" s. "+status);
+                if (validatedBackup(backupLan, backupWifi)) {
+                    String backup = "Záložní síť aktivní. Čekám na návrat RTL8153.";
+                    state(backup);
+                    showNotification(statusText());
+                } else {
+                    waitingState(L.t("Obnovím spojení za ")+(delay/1000)+" s. "+status);
+                }
                 pauseRecovery(delay);
             }
         }finally{
@@ -213,7 +320,7 @@ public final class EthernetVpnService extends VpnService {
         }
     }
     private void ensure()throws IOException{if(cancel||Thread.currentThread().isInterrupted())throw new IOException(L.t("Spojení zrušeno."));}
-    private void runConnection(String device, boolean wifiFailover){
+    private void runConnection(String device, boolean wifiFailover, boolean backupLan, boolean backupWifi){
         FileInputStream input=null;FileOutputStream output=null;
         try{
             state("Připojuji USB Ethernet…");
@@ -234,6 +341,11 @@ public final class EthernetVpnService extends VpnService {
             if ((wifiFailover || !manualTun.isEmpty()) && !translates) {
                 throw new IOException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
             }
+            if ((backupLan || backupWifi) && !translates) {
+                throw new IOException(L.t("Záloha pro RTL8153 vyžaduje aktuální nativní přenos."));
+            }
+            if (validatedBackup(backupLan, backupWifi)) verifyUsbBeforeTakeover();
+            ensure();
             List<IntPredicate> reserved = translates ? systemIpv4Conflicts() : Collections.emptyList();
             tunIp = translates ? config.tunAddress(manualTun,
                     address -> reserved.stream().anyMatch(conflict -> conflict.test(address))) : config.ip;
@@ -245,7 +357,11 @@ public final class EthernetVpnService extends VpnService {
             // Leave IPv6 blocked: this bridge implements IPv4 only.
             tun=b.establish();if(tun==null)throw new IOException(L.t("Android nevytvořil VPN rozhraní; zkontroluj VPN souhlas."));
             input=new FileInputStream(tun.getFileDescriptor());output=new FileOutputStream(tun.getFileDescriptor());
-            metrics.begin();currentConfig=config;connected=true;nativeConnection=pref.getBoolean("native_fast",true);
+            metrics.begin();currentConfig=config;connected=true;nativeConnection=fast;
+            if (backupLan || backupWifi) {
+                showNotification(L.t("RTL8153 je primární."));
+                monitorUsb(tun, backupLan, backupWifi);
+            }
             if(fast){
                 runNative(wifiFailover);
                 return;
@@ -269,6 +385,10 @@ public final class EthernetVpnService extends VpnService {
         }catch(Exception e){state(cancel?L.t("Ethernet odpojen"):L.t("Chyba spojení: ")+e.getMessage());}
         finally{
             cancel=true;connected=false;currentConfig=null;ParcelFileDescriptor t=tun;tun=null;
+            if (usbHealth != null) {
+                usbHealth.interrupt();
+                usbHealth = null;
+            }
             if(nativeControl!=null){nativeControl.interrupt();try{nativeControl.join(3000);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
             try{if(t!=null)t.close();}catch(IOException ignored){}
             try{if(input!=null)input.close();}catch(IOException ignored){}

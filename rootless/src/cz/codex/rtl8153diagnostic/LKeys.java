@@ -202,6 +202,23 @@ final class LKeys {
         m.put("USB Ethernet je aktivní záloha.","text_08550c3d09ae");
         m.put("Wi-Fi je znovu dostupná. Vypínám záložní USB Ethernet.","text_fbd92187b943");
         m.put("Blokování připojení bez VPN vyžaduje aktivní USB Ethernet.","text_462045fdb357");
+        m.put("Vestavěný LAN jako záloha","text_9da1ab8d30af");
+        m.put("Wi-Fi jako záloha","text_e8ca2d1844a4");
+        m.put("Wi-Fi → aplikace","text_0fdaf2c76551");
+        m.put("RTL8153 → aplikace","text_227462d7991b");
+        m.put("Při výpadku Wi-Fi → RTL8153","text_97298c3ada8d");
+        m.put("Při výpadku RTL8153 → ","text_e2762f78f4c0");
+        m.put("Po obnově → RTL8153","text_0bb5b63d7f77");
+        m.put("Vestavěný LAN nebo Wi-Fi","text_ccf2d387328b");
+        m.put("Vestavěný LAN","text_706f4a1bb66e");
+        m.put("RTL8153 ztratil připojení. Přecházím na záložní síť.","text_02adb575e526");
+        m.put("Záložní síť aktivní. Ověřuji návrat RTL8153.","text_baa382e2766c");
+        m.put("Záložní síť aktivní. Čekám na návrat RTL8153.","text_bfbbb5824181");
+        m.put("Brána přes RTL8153 neodpovídá.","text_05fb1744f279");
+        m.put("Internet přes RTL8153 zatím neodpovídá.","text_2a1ed01ad05f");
+        m.put("Konektivita RTL8153 ověřena. Zapínám USB tunel.","text_493837e1e455");
+        m.put("RTL8153 je primární.","text_35c876f9aa9f");
+        m.put("Záloha pro RTL8153 vyžaduje aktuální nativní přenos.","text_34b3ccaf9e1e");
         KEYS=Collections.unmodifiableMap(m);
     }
     static String key(String source){return KEYS.get(source);}

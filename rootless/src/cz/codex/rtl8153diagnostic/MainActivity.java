@@ -369,6 +369,38 @@ public final class MainActivity extends Activity {
         priority.addView(wifiBackup);
         priority.check(p.getBoolean("wifi_primary", false) ? wifiBackup.getId() : usbPrimary.getId());
         box.addView(priority);
+        CheckBox backupLan = new CheckBox(this);
+        backupLan.setText(L.t("Vestavěný LAN jako záloha"));
+        backupLan.setChecked(p.getBoolean("usb_backup_lan", false));
+        box.addView(backupLan);
+        CheckBox backupWifi = new CheckBox(this);
+        backupWifi.setText(L.t("Wi-Fi jako záloha"));
+        backupWifi.setChecked(p.getBoolean("usb_backup_wifi", false));
+        box.addView(backupWifi);
+        TextView path = text("", 14);
+        box.addView(path);
+        Runnable describePriority = () -> {
+            boolean useUsbFirst = priority.getCheckedRadioButtonId() == usbPrimary.getId();
+            backupLan.setVisibility(useUsbFirst ? View.VISIBLE : View.GONE);
+            backupWifi.setVisibility(useUsbFirst ? View.VISIBLE : View.GONE);
+            if (!useUsbFirst) {
+                path.setText(L.t("Wi-Fi → aplikace") + "\n" + L.t("Při výpadku Wi-Fi → RTL8153"));
+            } else {
+                String route = L.t("RTL8153 → aplikace");
+                if (backupLan.isChecked() || backupWifi.isChecked()) {
+                    String selected = backupLan.isChecked() && backupWifi.isChecked()
+                            ? L.t("Vestavěný LAN nebo Wi-Fi")
+                            : backupLan.isChecked() ? L.t("Vestavěný LAN") : "Wi-Fi";
+                    route += "\n" + L.t("Při výpadku RTL8153 → ") + selected
+                            + "\n" + L.t("Po obnově → RTL8153");
+                }
+                path.setText(route);
+            }
+        };
+        priority.setOnCheckedChangeListener((group, checked) -> describePriority.run());
+        backupLan.setOnCheckedChangeListener((view, checked) -> describePriority.run());
+        backupWifi.setOnCheckedChangeListener((view, checked) -> describePriority.run());
+        describePriority.run();
         Switch fast=new Switch(this);fast.setText(L.t("Nativní rychlý přenos (asynchronní USB)"));fast.setChecked(p.getBoolean("native_fast",true));box.addView(fast);
         Switch tunAuto = new Switch(this);
         tunAuto.setText(L.t("Automatická adresa TUN"));
@@ -409,6 +441,10 @@ public final class MainActivity extends Activity {
             try{
                 boolean wifiPrimary = priority.getCheckedRadioButtonId() == wifiBackup.getId();
                 String tunValue = tunAddress.getText().toString().trim();
+                boolean usbFailover = !wifiPrimary && (backupLan.isChecked() || backupWifi.isChecked());
+                if (usbFailover && !fast.isChecked()) {
+                    throw new IllegalArgumentException(L.t("Záloha pro RTL8153 vyžaduje aktuální nativní přenos."));
+                }
                 if ((wifiPrimary || !tunAuto.isChecked()) && !fast.isChecked()) {
                     throw new IllegalArgumentException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
                 }
@@ -418,6 +454,8 @@ public final class MainActivity extends Activity {
                     if (!tunAuto.isChecked()) lan.tunAddress(tunValue, address -> false);
                 }
                 p.edit().putBoolean("wifi_primary", wifiPrimary)
+                    .putBoolean("usb_backup_lan", backupLan.isChecked())
+                    .putBoolean("usb_backup_wifi", backupWifi.isChecked())
                     .putBoolean("tun_auto", tunAuto.isChecked()).putString("tun_ip", tunValue)
                     .putBoolean("dhcp",automatic.isChecked()).putBoolean("native_fast",fast.isChecked()).putString("ip",ip.getText().toString().trim()).putString("prefix",prefix.getText().toString().trim())
                     .putString("gateway",gateway.getText().toString().trim()).putString("dns",dns.getText().toString().trim()).apply();

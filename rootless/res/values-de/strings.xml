@@ -200,4 +200,21 @@
   <string name="text_08550c3d09ae" formatted="false">"USB-Ethernet ist als Reserve aktiv."</string>
   <string name="text_fbd92187b943" formatted="false">"WLAN ist wieder verfügbar. USB-Ethernet wird beendet."</string>
   <string name="text_462045fdb357" formatted="false">"Das Sperren von Verbindungen ohne VPN erfordert aktives USB-Ethernet."</string>
+  <string name="text_9da1ab8d30af" formatted="false">"Integriertes LAN als Reserve"</string>
+  <string name="text_e8ca2d1844a4" formatted="false">"WLAN als Reserve"</string>
+  <string name="text_0fdaf2c76551" formatted="false">"WLAN → Apps"</string>
+  <string name="text_227462d7991b" formatted="false">"RTL8153 → Apps"</string>
+  <string name="text_97298c3ada8d" formatted="false">"Bei WLAN-Ausfall → RTL8153"</string>
+  <string name="text_e2762f78f4c0" formatted="false">"Bei RTL8153-Ausfall → "</string>
+  <string name="text_0bb5b63d7f77" formatted="false">"Nach Wiederherstellung → RTL8153"</string>
+  <string name="text_ccf2d387328b" formatted="false">"Integriertes LAN oder WLAN"</string>
+  <string name="text_706f4a1bb66e" formatted="false">"Integriertes LAN"</string>
+  <string name="text_02adb575e526" formatted="false">"Verbindung über RTL8153 verloren. Wechsle zum Ersatznetz."</string>
+  <string name="text_baa382e2766c" formatted="false">"Ersatznetz aktiv. RTL8153 wird geprüft."</string>
+  <string name="text_bfbbb5824181" formatted="false">"Ersatznetz aktiv. Warte auf RTL8153."</string>
+  <string name="text_05fb1744f279" formatted="false">"Das Gateway über RTL8153 antwortet nicht."</string>
+  <string name="text_2a1ed01ad05f" formatted="false">"Internet über RTL8153 ist noch nicht erreichbar."</string>
+  <string name="text_493837e1e455" formatted="false">"RTL8153-Verbindung geprüft. USB-Tunnel wird aktiviert."</string>
+  <string name="text_35c876f9aa9f" formatted="false">"RTL8153 ist aktiv."</string>
+  <string name="text_34b3ccaf9e1e" formatted="false">"RTL8153-Ausfallsicherung erfordert den aktuellen nativen Transfer."</string>
 </resources>

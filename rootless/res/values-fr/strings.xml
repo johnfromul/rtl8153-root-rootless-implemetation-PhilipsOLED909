@@ -200,4 +200,21 @@
   <string name="text_08550c3d09ae" formatted="false">"Ethernet USB est actif en secours."</string>
   <string name="text_fbd92187b943" formatted="false">"Le Wi-Fi est rétabli. Arrêt du secours Ethernet USB."</string>
   <string name="text_462045fdb357" formatted="false">"Le blocage des connexions sans VPN exige qu’Ethernet USB reste actif."</string>
+  <string name="text_9da1ab8d30af" formatted="false">"Ethernet intégré en secours"</string>
+  <string name="text_e8ca2d1844a4" formatted="false">"Wi-Fi en secours"</string>
+  <string name="text_0fdaf2c76551" formatted="false">"Wi-Fi → applications"</string>
+  <string name="text_227462d7991b" formatted="false">"RTL8153 → applications"</string>
+  <string name="text_97298c3ada8d" formatted="false">"Si le Wi-Fi tombe en panne → RTL8153"</string>
+  <string name="text_e2762f78f4c0" formatted="false">"Si le RTL8153 tombe en panne → "</string>
+  <string name="text_0bb5b63d7f77" formatted="false">"Après rétablissement → RTL8153"</string>
+  <string name="text_ccf2d387328b" formatted="false">"Ethernet intégré ou Wi-Fi"</string>
+  <string name="text_706f4a1bb66e" formatted="false">"Ethernet intégré"</string>
+  <string name="text_02adb575e526" formatted="false">"La connexion RTL8153 est perdue. Basculement sur le réseau de secours."</string>
+  <string name="text_baa382e2766c" formatted="false">"Réseau de secours actif. Vérification du retour du RTL8153."</string>
+  <string name="text_bfbbb5824181" formatted="false">"Réseau de secours actif. En attente du retour du RTL8153."</string>
+  <string name="text_05fb1744f279" formatted="false">"La passerelle via RTL8153 ne répond pas."</string>
+  <string name="text_2a1ed01ad05f" formatted="false">"Internet via RTL8153 reste inaccessible."</string>
+  <string name="text_493837e1e455" formatted="false">"Connexion RTL8153 vérifiée. Activation du tunnel USB."</string>
+  <string name="text_35c876f9aa9f" formatted="false">"Le RTL8153 est prioritaire."</string>
+  <string name="text_34b3ccaf9e1e" formatted="false">"Le secours du RTL8153 requiert le transfert natif à jour."</string>
 </resources>

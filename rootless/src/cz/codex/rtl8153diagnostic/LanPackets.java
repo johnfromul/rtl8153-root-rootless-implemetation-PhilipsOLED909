@@ -21,6 +21,47 @@ public final class LanPackets {
         return ethernet(reply?peer:BROADCAST,mac,0x806,p,p.length);
     }
     public static boolean validArp(byte[]b,int n){return n>=42 && n<=b.length && u16(b,12)==0x806 && u16(b,14)==1 && u16(b,16)==0x800 && b[18]==6 && b[19]==4 && (u16(b,20)==1||u16(b,20)==2);}
+    static byte[] tcpProbe(byte[] ownMac, byte[] nextHop, int ownIp, int remoteIp,
+                           int localPort, int sequence, int flags) {
+        byte[] packet = new byte[40];
+        packet[0] = 0x45;
+        w16(packet, 2, packet.length);
+        packet[8] = 64;
+        packet[9] = 6;
+        w32(packet, 12, ownIp);
+        w32(packet, 16, remoteIp);
+        w16(packet, 10, EthernetFrames.checksum(packet, 0, 20));
+        w16(packet, 20, localPort);
+        w16(packet, 22, 443);
+        w32(packet, 24, sequence);
+        packet[32] = 0x50;
+        packet[33] = (byte) flags;
+        w16(packet, 34, 4096);
+        byte[] pseudo = new byte[32];
+        System.arraycopy(packet, 12, pseudo, 0, 8);
+        pseudo[9] = 6;
+        w16(pseudo, 10, 20);
+        System.arraycopy(packet, 20, pseudo, 12, 20);
+        w16(packet, 36, EthernetFrames.checksum(pseudo, 0, pseudo.length));
+        return ethernet(nextHop, ownMac, 0x800, packet, packet.length);
+    }
+
+    static boolean tcpProbeReply(byte[] frame, int length, int ownIp, int remoteIp,
+                                 int localPort, int sequence) {
+        if (length < 54 || length > frame.length || u16(frame, 12) != 0x800
+                || (frame[14] & 0xf0) != 0x40 || frame[23] != 6
+                || (u16(frame, 20) & 0x3fff) != 0
+                || i32(frame, 26) != remoteIp || i32(frame, 30) != ownIp) return false;
+        int ipHeader = (frame[14] & 15) * 4;
+        int total = u16(frame, 16);
+        if (ipHeader < 20 || total < ipHeader + 20 || total > length - 14) return false;
+        int tcp = 14 + ipHeader;
+        int tcpHeader = ((frame[tcp + 12] & 255) >>> 4) * 4;
+        return tcpHeader >= 20 && tcpHeader <= total - ipHeader
+                && u16(frame, tcp) == 443 && u16(frame, tcp + 2) == localPort
+                && (frame[tcp + 13] & 0x17) == 0x12 && i32(frame, tcp + 8) == sequence + 1;
+    }
+
     public static byte[] dhcp(byte[]mac,int xid,int type,int requested,int server,int ciaddr){
         byte[]base=EthernetFrames.discover(mac,xid),boot=Arrays.copyOfRange(base,42,342);
         w32(boot,12,ciaddr);if(ciaddr!=0)w16(boot,10,0);
