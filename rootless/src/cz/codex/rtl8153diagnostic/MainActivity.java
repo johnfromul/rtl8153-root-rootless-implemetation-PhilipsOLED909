@@ -6,6 +6,11 @@ import android.app.PendingIntent;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.hardware.usb.*;
 import android.net.VpnService;
 import android.os.*;
@@ -79,7 +84,9 @@ public final class MainActivity extends Activity {
         TextView title = text("RTL8153 · USB Ethernet", 25); title.setTypeface(null, Typeface.BOLD); page.addView(title);
         TextView intro = text(L.t("Internet přes USB adaptér RTL8153 bez rootu. Připojení přes DHCP nebo ručně zadanou IPv4 adresu."), 15);
         page.addView(intro);
-        devicesView = new Spinner(this); page.addView(devicesView, new LinearLayout.LayoutParams(-1, dp(48)));
+        devicesView = new Spinner(this);
+        outlineFocus(devicesView);
+        page.addView(devicesView, new LinearLayout.LayoutParams(-1, dp(48)));
         LinearLayout buttons = new LinearLayout(this);
         addButton(buttons, L.t("1  Obnovit USB"), () -> scan());
         addButton(buttons, L.t("2  Testovat adaptér"), () -> requestTest());
@@ -130,10 +137,24 @@ public final class MainActivity extends Activity {
     }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private TextView text(String s, int size) { TextView v = new TextView(this); v.setText(s); v.setTextSize(size); v.setTextColor(FG); return v; }
+    private void outlineFocus(View view) {
+        GradientDrawable ring = new GradientDrawable();
+        ring.setColor(Color.TRANSPARENT);
+        ring.setCornerRadius(dp(8));
+        ring.setStroke(dp(3), Color.rgb(255, 215, 64));
+        StateListDrawable outline = new StateListDrawable();
+        outline.addState(new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, ring);
+        outline.addState(new int[0], new ColorDrawable(Color.TRANSPARENT));
+        Drawable foreground = view.getForeground();
+        view.setForeground(foreground == null ? outline : new LayerDrawable(new Drawable[]{foreground, outline}));
+        view.setForegroundGravity(Gravity.FILL);
+    }
+
     private void addButton(LinearLayout row, String label, Runnable action) {
         Button b = new Button(this); b.setText(label); b.setTextSize(14); b.setAllCaps(false); b.setFocusable(true);
         b.setMaxLines(2); b.setAutoSizeTextTypeUniformWithConfiguration(11,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         b.setId(View.generateViewId());
+        outlineFocus(b);
         b.setOnClickListener(v -> { if (!busy) action.run(); });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(54), 1); lp.setMargins(dp(3), 0, dp(3), 0);
         row.addView(b, lp); controls.add(b);
@@ -307,8 +328,13 @@ public final class MainActivity extends Activity {
             File target=new File(directory,"rtl8153-report-"+stamp+".txt");
             try(FileOutputStream f=new FileOutputStream(target)) { f.write(reportText().getBytes(StandardCharsets.UTF_8)); }
             line(L.t("Protokol uložen: ")+target.getAbsolutePath());
-            if (showDialog) new AlertDialog.Builder(this).setTitle(L.t("Protokol uložen")).setMessage(target.getAbsolutePath()+L.t("\n\nLze jej stáhnout přes ADB nebo použít tlačítko Sdílet text."))
-                .setPositiveButton("OK",null).show();
+            if (showDialog) {
+                AlertDialog dialog = new AlertDialog.Builder(this)
+                        .setTitle(L.t("Protokol uložen"))
+                        .setMessage(target.getAbsolutePath()+L.t("\n\nLze jej stáhnout přes ADB nebo použít tlačítko Sdílet text."))
+                        .setPositiveButton("OK", null).show();
+                outlineFocus(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
+            }
         } catch(Exception e) { line(L.t("Uložení selhalo: ")+e); }
     }
     private void shareReport() {
@@ -351,6 +377,7 @@ public final class MainActivity extends Activity {
         box.addView(text(label,14));EditText e=new EditText(this);e.setText(value);e.setSingleLine(true);
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         e.setSelectAllOnFocus(true);
+        outlineFocus(e);
         box.addView(e,new LinearLayout.LayoutParams(-1,dp(46)));return e;
     }
     private void settings(){
@@ -410,6 +437,9 @@ public final class MainActivity extends Activity {
         tunAddress.setEnabled(!tunAuto.isChecked());
         tunAuto.setOnCheckedChangeListener((view, enabled) -> tunAddress.setEnabled(!enabled));
         Switch automatic=new Switch(this);automatic.setText(L.t("Automaticky z DHCP"));automatic.setChecked(p.getBoolean("dhcp",true));box.addView(automatic);
+        for (View control : new View[]{usbPrimary, wifiBackup, backupLan, backupWifi, fast, tunAuto, automatic}) {
+            outlineFocus(control);
+        }
         box.addView(text(L.t("Ručně zadej volnou adresu ve své síti, ideálně mimo DHCP rozsah nebo rezervovanou v routeru."),14));
         EditText ip=settingField(box,L.t("IP adresa"),p.getString("ip",""));
         EditText prefix=settingField(box,L.t("Prefix nebo maska (24 nebo 255.255.255.0)"),p.getString("prefix","24"));
@@ -437,30 +467,36 @@ public final class MainActivity extends Activity {
                 return false;
             });
         }
-        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w->{
-            try{
-                boolean wifiPrimary = priority.getCheckedRadioButtonId() == wifiBackup.getId();
-                String tunValue = tunAddress.getText().toString().trim();
-                boolean usbFailover = !wifiPrimary && (backupLan.isChecked() || backupWifi.isChecked());
-                if (usbFailover && !fast.isChecked()) {
-                    throw new IllegalArgumentException(L.t("Záloha pro RTL8153 vyžaduje aktuální nativní přenos."));
-                }
-                if ((wifiPrimary || !tunAuto.isChecked()) && !fast.isChecked()) {
-                    throw new IllegalArgumentException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
-                }
-                if (!tunAuto.isChecked()) IpConfig.parseTunAddress(tunValue);
-                if (!automatic.isChecked()) {
-                    IpConfig lan = IpConfig.manual(ip.getText().toString(),prefix.getText().toString(),gateway.getText().toString(),dns.getText().toString());
-                    if (!tunAuto.isChecked()) lan.tunAddress(tunValue, address -> false);
-                }
-                p.edit().putBoolean("wifi_primary", wifiPrimary)
-                    .putBoolean("usb_backup_lan", backupLan.isChecked())
-                    .putBoolean("usb_backup_wifi", backupWifi.isChecked())
-                    .putBoolean("tun_auto", tunAuto.isChecked()).putString("tun_ip", tunValue)
-                    .putBoolean("dhcp",automatic.isChecked()).putBoolean("native_fast",fast.isChecked()).putString("ip",ip.getText().toString().trim()).putString("prefix",prefix.getText().toString().trim())
-                    .putString("gateway",gateway.getText().toString().trim()).putString("dns",dns.getText().toString().trim()).apply();
-                verdictView.setText(automatic.isChecked()?L.t("Uloženo: automatická konfigurace DHCP."):L.t("Uloženo: ruční IPv4 konfigurace."));dialog.dismiss();
-            }catch(IllegalArgumentException e){error.setText(e.getMessage());}
-        }));dialog.show();
+        dialog.setOnShowListener(v -> {
+            Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            outlineFocus(save);
+            outlineFocus(dialog.getButton(AlertDialog.BUTTON_NEGATIVE));
+            save.setOnClickListener(w -> {
+                try{
+                    boolean wifiPrimary = priority.getCheckedRadioButtonId() == wifiBackup.getId();
+                    String tunValue = tunAddress.getText().toString().trim();
+                    boolean usbFailover = !wifiPrimary && (backupLan.isChecked() || backupWifi.isChecked());
+                    if (usbFailover && !fast.isChecked()) {
+                        throw new IllegalArgumentException(L.t("Záloha pro RTL8153 vyžaduje aktuální nativní přenos."));
+                    }
+                    if ((wifiPrimary || !tunAuto.isChecked()) && !fast.isChecked()) {
+                        throw new IllegalArgumentException(L.t("Ruční TUN a záloha pro Wi-Fi vyžadují aktuální nativní přenos."));
+                    }
+                    if (!tunAuto.isChecked()) IpConfig.parseTunAddress(tunValue);
+                    if (!automatic.isChecked()) {
+                        IpConfig lan = IpConfig.manual(ip.getText().toString(),prefix.getText().toString(),gateway.getText().toString(),dns.getText().toString());
+                        if (!tunAuto.isChecked()) lan.tunAddress(tunValue, address -> false);
+                    }
+                    p.edit().putBoolean("wifi_primary", wifiPrimary)
+                        .putBoolean("usb_backup_lan", backupLan.isChecked())
+                        .putBoolean("usb_backup_wifi", backupWifi.isChecked())
+                        .putBoolean("tun_auto", tunAuto.isChecked()).putString("tun_ip", tunValue)
+                        .putBoolean("dhcp",automatic.isChecked()).putBoolean("native_fast",fast.isChecked()).putString("ip",ip.getText().toString().trim()).putString("prefix",prefix.getText().toString().trim())
+                        .putString("gateway",gateway.getText().toString().trim()).putString("dns",dns.getText().toString().trim()).apply();
+                    verdictView.setText(automatic.isChecked()?L.t("Uloženo: automatická konfigurace DHCP."):L.t("Uloženo: ruční IPv4 konfigurace."));dialog.dismiss();
+                }catch(IllegalArgumentException e){error.setText(e.getMessage());}
+            });
+        });
+        dialog.show();
     }
 }

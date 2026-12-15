@@ -24,6 +24,7 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 - Foreground service with saved connection intent, reconnect attempts, boot recovery and USB reattach handling.
 - **Czech, English, German, Spanish and French**, selected from Android's language configuration. English is the fallback.
 - USB diagnostics, connection status, DNS/HTTPS checks and exportable logs.
+- A yellow focus outline for remote-control navigation on the main screen and in settings.
 
 ## Quick start
 
@@ -41,7 +42,7 @@ For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boo
 
 ## Backup when RTL8153 is primary
 
-In **Android build 25** from the current source, open **IP settings**, select **USB Ethernet primary**, and check either or both backup options. The diagram in the settings previews which path is primary, where traffic goes during an outage, and when it returns.
+In **v0.6.3 Android build 26**, open **IP settings**, select **USB Ethernet primary**, and check either or both backup options. The diagram in the settings previews which path is primary, where traffic goes during an outage, and when it returns.
 
 | Backup option | When the app releases the USB tunnel |
 |---|---|

@@ -4,7 +4,7 @@
 
 Install the signed release APK and connect an adapter with USB ID `0bda:8153`. Approve the USB-access and VPN dialogs. On TVs offering a default USB-handler checkbox, select this app as the handler for the adapter if you want automatic reconnection.
 
-Open **IP settings**. Choose DHCP, or use an unused address on your own network, preferably reserved in the router. The app accepts a CIDR prefix or a contiguous subnet mask, and comma-separated DNS servers. Never copy an example address without checking your network configuration.
+Use the directional pad to move between controls. A yellow outline indicates the current focus. Open **IP settings**. Choose DHCP, or use an unused address on your own network, preferably reserved in the router. The app accepts a CIDR prefix or a contiguous subnet mask, and comma-separated DNS servers. Never copy an example address without checking your network configuration.
 
 **Fast native transfer (asynchronous USB)** is the recommended data path. After connecting, use **Check internet** to verify DNS and an HTTPS response.
 
@@ -12,7 +12,7 @@ Open **IP settings**. Choose DHCP, or use an unused address on your own network,
 
 Open **IP settings** while the app is disconnected. **USB Ethernet primary** starts the bridge when you select **Connect Ethernet**. **Wi-Fi primary, USB Ethernet backup** keeps the app on standby while Android reports a validated Wi-Fi connection. Select **Connect Ethernet** to arm it. After Wi-Fi fails the app starts the bridge, and after Wi-Fi is stable again it closes the bridge. Android’s connectivity validation may take time to detect an internet outage while Wi-Fi remains associated.
 
-Starting with **Android build 25**, select **USB Ethernet primary**, then enable **Built-in Ethernet backup**, **Wi-Fi backup**, or both. The diagram shows the chosen priority and backup. If the USB internet checks fail repeatedly and a selected Android network is validated, the app closes the USB tunnel. Android then chooses its system default network. If both Ethernet and Wi-Fi are connected, the firmware can still prefer Ethernet. The app checks internet reachability over TCP port 443 to `1.1.1.1` or `8.8.8.8` and verifies a reply through the USB adapter before restarting the tunnel. A failed recovery probe leaves traffic on the system network while the app retries.
+In **v0.6.3 Android build 26**, select **USB Ethernet primary**, then enable **Built-in Ethernet backup**, **Wi-Fi backup**, or both. The diagram shows the chosen priority and backup. If the USB internet checks fail repeatedly and a selected Android network is validated, the app closes the USB tunnel. Android then chooses its system default network. If both Ethernet and Wi-Fi are connected, the firmware can still prefer Ethernet. The app checks internet reachability over TCP port 443 to `1.1.1.1` or `8.8.8.8` and verifies a reply through the USB adapter before restarting the tunnel. A failed recovery probe leaves traffic on the system network while the app retries.
 
 Leave **Block connections without VPN** off when using automatic backup in either direction. Android VPN lockdown requires the USB tunnel to stay active. When no system network is available, how apps report or use VPN connectivity can vary by device.
 
