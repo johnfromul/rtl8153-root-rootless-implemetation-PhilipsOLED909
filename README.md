@@ -79,6 +79,8 @@ Check the full kernel with `adb shell uname -r` and install the ZIP for that exa
 
 The `rootless/` directory contains the source for **0.6.3**, including ARMv7/ARM64 native code and Czech, English, German, Spanish and French resources.
 
+The current source (Android build **25**) also supports automatic failover when **RTL8153 is primary**. In **IP settings**, enable **Built-in Ethernet backup**, **Wi-Fi backup**, or both. The app closes the USB tunnel when the USB connection fails and a selected backup is available. It restores the tunnel after verifying connectivity over RTL8153. [OLED909 test results](rootless/docs/TESTING.md#rtl8153-primary-with-built-in-ethernet-or-wi-fi-backup)
+
 - [App overview and setup](rootless/README.md)
 - [Build instructions](rootless/BUILDING.md)
 - [Firmware 228.214 test results](rootless/docs/TESTING.md#root-free-v061-on-firmware-228214--verified-6-november-2026)

@@ -70,3 +70,14 @@ After physically unplugging and reconnecting the USB adapter, DHCP assigned an a
 **When switching from the native Magisk driver:** stop using the native driver, unplug the adapter from the TV's USB port for at least 10 seconds, then reconnect it before starting the root-free app. Disconnecting only the Ethernet cable is insufficient. In our test, switching directly from `r8152` left the adapter unable to receive ECM traffic; a software USB reset did not fix it, but removing USB power did. If using only the root-free app, installing Magisk or obtaining root is not part of its setup. Removing an already loaded native driver was a privileged test-preparation step.
 
 Test precision: the successful test used a locally rebuilt diagnostic version of the v0.6.1 sources with added Java USB transfer logging and the original release's unchanged native libraries. It was not a separate successful run of the byte-identical published APK. The evidence supports compatibility of the v0.6.1 implementation; the original release APK itself was not re-tested after the physical unplug/replug. The diagnostic APK was removed after testing. The previous kernel 5.15.180 / firmware 146.220 remains the original release's directly tested configuration.
+
+## RTL8153 primary with built-in Ethernet or Wi-Fi backup
+
+Tested with Android build **25** on a Philips 65OLED909/12 running Android 14, firmware `TPM231WW_R.201.100.228.214`, and an RTL8153 (`0bda:8153`) in CDC ECM mode. Fast native transfer was enabled and VPN lockdown was off.
+
+| Setup | Result after unplugging just the cable from the RTL8153 |
+|---|---|
+| Built-in Ethernet selected as the sole backup, with both Ethernet cables connected at the start | The USB tunnel closed and traffic resumed over the built-in 100 Mb/s Ethernet port (`eth0`) without pressing **Disconnect**. |
+| Both backups selected, with the built-in Ethernet disconnected and Wi-Fi available | The USB tunnel closed and traffic resumed over Wi-Fi (`wlan0`) without pressing **Disconnect**. |
+
+In both cases, the app verified USB internet reachability after the cable was reconnected, reestablished the tunnel automatically, and passed its DNS and HTTPS checks. The two backup types were verified separately. Android's choice with both backup networks simultaneously validated, an upstream-only outage, and recovery after a TV reboot were outside this test.

@@ -39,6 +39,18 @@ The published v0.6.1 APK, builds using `--native-apk` with that release, and the
 
 For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boot receiver alone cannot restore a USB permission that Android has discarded.
 
+## Backup when RTL8153 is primary
+
+In **Android build 25** from the current source, open **IP settings**, select **USB Ethernet primary**, and check either or both backup options. The diagram in the settings previews which path is primary, where traffic goes during an outage, and when it returns.
+
+| Backup option | When the app releases the USB tunnel |
+|---|---|
+| Built-in Ethernet backup | Android reports a validated wired system connection. |
+| Wi-Fi backup | Android reports a validated Wi-Fi connection. |
+| Both checked | Either of those networks is validated. |
+
+The app checks connectivity through the USB tunnel. After repeated failures, it closes the tunnel and Android uses its system default network. If both backups are available, Android chooses the route. Before returning to USB, the app verifies an internet reply through the RTL8153 itself. Keep **Fast native transfer** enabled and Android’s **Block connections without VPN** off. See the [setup guide](docs/SETUP.md#connection-priority-and-tun-address) and [OLED909 test results](docs/TESTING.md#rtl8153-primary-with-built-in-ethernet-or-wi-fi-backup).
+
 ## Tested TV software
 
 | Component | Configuration tested with the v0.6.3 changes |
