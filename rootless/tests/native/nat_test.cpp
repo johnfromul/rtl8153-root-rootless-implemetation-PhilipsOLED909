@@ -7,7 +7,8 @@
 using namespace nat;
 static int fails=0;
 static uint16_t checksum(const uint8_t*p,int n){uint32_t s=0;for(int k=0;k+1<n;k+=2)s+=get16(p+k);if(n&1)s+=uint32_t(p[n-1])<<8;
- while(s>>16)s=(s&0xffff)+(s>>16);return uint16_t(~s);}
+ while(s>>16){s=(s&0xffff)+(s>>16);}
+ return uint16_t(~s);}
 static void check(bool c,const char*m){if(!c){std::printf("FAIL: %s\n",m);fails++;}}
 static uint32_t ipv(int a,int b,int c,int d){return uint32_t(a)<<24|uint32_t(b)<<16|uint32_t(c)<<8|uint32_t(d);}
 // Full TCP/UDP checksum including the pseudo-header; 0 means valid.

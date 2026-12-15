@@ -20,7 +20,8 @@ inline void put32(uint8_t*b,uint32_t n){put16(b,uint16_t(n>>16));put16(b+2,uint1
 // RFC 1624 incremental update of a ones-complement checksum when a 32-bit field changes.
 inline uint16_t adjust(uint16_t sum,uint32_t from,uint32_t to){
  uint32_t s=uint16_t(~sum);s+=uint16_t(~(from>>16));s+=uint16_t(~(from&0xffff));s+=to>>16;s+=to&0xffff;
- while(s>>16)s=(s&0xffff)+(s>>16);return uint16_t(~s);
+ while(s>>16){s=(s&0xffff)+(s>>16);}
+ return uint16_t(~s);
 }
 
 // Rewrites the IPv4 address at header offset 12 (source) or 16 (destination) of packet p
