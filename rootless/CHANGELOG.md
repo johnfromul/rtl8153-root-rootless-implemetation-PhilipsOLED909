@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4 — USB recovery on Android TV (build 28)
+
+- Moved USB attachment handling out of the diagnostics screen. On Android TV, the service now checks access when it needs the adapter and waits until the TV is awake to ask for USB permission.
+- After approval, the service checks the attached RTL8153 and resumes automatically with existing VPN consent. A denied request is remembered for that attachment across service restarts. Select **Connect Ethernet** to retry.
+- Added an optional Android USB handler under **IP settings** for firmware that remembers a default app. It runs only while automatic recovery is enabled. Manual **Disconnect** also disables this handler.
+- Updated all five languages and added a check for accidental USB launch filters on the main screen. The build tool now accepts the verified v0.6.3 pair of native libraries.
+
 ## 0.6.1 — 2026-10-23
 
 - Added Czech, English, German, Spanish and French Android resources with automatic OS-language selection.

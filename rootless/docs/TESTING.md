@@ -1,6 +1,22 @@
 # Validation
 
-## Tested setup
+## Rootless v0.6.4 (build 28) on OLED909
+
+The signed release APK was installed on the Philips 65OLED909/12 running Android 14, firmware `TPM231WW_R.201.100.228.214`, kernel `5.15.192-android14-11-00092-g9a68f81c71fb-dirty`. The test TV has Magisk. The native r8152 module was unloaded and disabled for the rootless tests. The app ran with normal Android USB and VPN consent, with no persistent USB grant. The RTL8153 used CDC ECM configuration 2. Wi-Fi remained available for ADB.
+
+| Test | Result |
+|---|---|
+| Attach before selecting Connect Ethernet | The TV stayed on Home. Android did not offer to launch diagnostics. |
+| Connect once, then return Home | DHCP, TUN, DNS and HTTPS 204 succeeded. |
+| Unplug and reinsert USB during standby, then wake | Android asked for USB access once. Approving it restored the tunnel from Home without pressing Connect. DNS and HTTPS 204 passed. |
+| Reboot with Always-on VPN off | The boot receiver started the service. Android had reset VPN authorization, so the app waited for consent. Manual USB and VPN approval restored connectivity. |
+| Reboot with Always-on VPN on and lockdown off | The service started automatically. After one USB approval, the route returned to tun0 without opening the app. DNS and 3/3 pings passed. The first HTTPS check timed out. Check internet returned HTTP 204 on retry without reconnecting. |
+| Short standby with USB access retained | The same tunnel remained active. No prompt appeared and 3/3 pings passed after waking. |
+| Manual Disconnect, restore Magisk and reboot | The native driver loaded at 1000 Mb/s full duplex. The rootless service stayed off, Android showed no USB dialog, and 3/3 pings passed over eth1. |
+
+The USB replug reproduced permission loss during sleep. An overnight standby cycle and other TV firmware versions still need field testing. See [setup and recovery](SETUP.md) for the Android settings used.
+
+## Original v0.6.1 test setup
 
 - Philips **65OLED909/12**, Android 14.
 - Philips firmware **`TPM231WW_R.201.100.146.220`**, read from `ro.odm.tpvision.product.swver`.

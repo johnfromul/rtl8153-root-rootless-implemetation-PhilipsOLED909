@@ -120,21 +120,11 @@ public final class MainActivity extends Activity {
         receiverRegistered = true;
         newReport(); scan();
         RecoveryReceiver.resume(this);
-        handleUsbIntent(getIntent());
-        networkScreen=EthernetVpnService.active;ui.post(refreshNetwork);
+        networkScreen=EthernetVpnService.active || RecoveryReceiver.isEnabled(this);ui.post(refreshNetwork);
         controls.get(1).requestFocus();
     }
 
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);scan();handleUsbIntent(intent);}
-    private void handleUsbIntent(Intent intent){
-        if(intent==null||!UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction()))return;
-        UsbDevice d=intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-        if(d!=null&&DescriptorUtil.isTarget(d.getVendorId(),d.getProductId())&&RecoveryReceiver.isEnabled(this)){
-            networkScreen=true;RecoveryReceiver.resume(this);
-            // A default USB handler receives a fresh grant on every enumeration.
-            // Do not enable a connection that the user previously disconnected.
-        }
-    }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);scan();RecoveryReceiver.resume(this);}
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private TextView text(String s, int size) { TextView v = new TextView(this); v.setText(s); v.setTextSize(size); v.setTextColor(FG); return v; }
     private void outlineFocus(View view) {
@@ -167,13 +157,13 @@ public final class MainActivity extends Activity {
     private void line(String s) { log.append(s).append('\n'); logView.setText(log.toString()); }
     private void newReport() {
         report = new JSONObject(); log.setLength(0);
-        put(report, "app_version", "0.6.3"); put(report, "time", new Date().toString());
+        put(report, "app_version", "0.6.4"); put(report, "time", new Date().toString());
         put(report, "android_release", Build.VERSION.RELEASE); put(report, "sdk", Build.VERSION.SDK_INT);
         put(report, "model", Build.MODEL); put(report, "build_display", Build.DISPLAY);
         put(report, "build_fingerprint", Build.FINGERPRINT); put(report, "supported_abis", Arrays.toString(Build.SUPPORTED_ABIS));
         put(report, "usb_host_feature", getPackageManager().hasSystemFeature("android.hardware.usb.host"));
         put(report, "ethernet_feature", getPackageManager().hasSystemFeature("android.hardware.ethernet"));
-        line(L.t("RTL8153 Diagnostika 0.6.3")); line("Android " + Build.VERSION.RELEASE + " / SDK " + Build.VERSION.SDK_INT + " / " + Build.MODEL);
+        line(L.t("RTL8153 Diagnostika 0.6.4")); line("Android " + Build.VERSION.RELEASE + " / SDK " + Build.VERSION.SDK_INT + " / " + Build.MODEL);
         line(L.t("Sestavení: ") + Build.DISPLAY);
         try (BufferedReader reader = new BufferedReader(new FileReader("/proc/version"))) {
             String kernel = reader.readLine(); put(report, "kernel_version", kernel); line("Kernel: " + kernel);
@@ -428,6 +418,11 @@ public final class MainActivity extends Activity {
         backupLan.setOnCheckedChangeListener((view, checked) -> describePriority.run());
         backupWifi.setOnCheckedChangeListener((view, checked) -> describePriority.run());
         describePriority.run();
+        CheckBox autoLaunch = new CheckBox(this);
+        autoLaunch.setText(L.t("Otevírat přes Android při připojení USB (může zobrazit dotaz)"));
+        autoLaunch.setChecked(RecoveryReceiver.useAutoLaunch(this));
+        outlineFocus(autoLaunch);
+        box.addView(autoLaunch);
         Switch fast=new Switch(this);fast.setText(L.t("Nativní rychlý přenos (asynchronní USB)"));fast.setChecked(p.getBoolean("native_fast",true));box.addView(fast);
         Switch tunAuto = new Switch(this);
         tunAuto.setText(L.t("Automatická adresa TUN"));
@@ -488,6 +483,7 @@ public final class MainActivity extends Activity {
                         if (!tunAuto.isChecked()) lan.tunAddress(tunValue, address -> false);
                     }
                     p.edit().putBoolean("wifi_primary", wifiPrimary)
+                        .putBoolean(RecoveryReceiver.AUTO_LAUNCH, autoLaunch.isChecked())
                         .putBoolean("usb_backup_lan", backupLan.isChecked())
                         .putBoolean("usb_backup_wifi", backupWifi.isChecked())
                         .putBoolean("tun_auto", tunAuto.isChecked()).putString("tun_ip", tunValue)

@@ -4,7 +4,7 @@
 
 This app was developed and tested on a **Philips 65OLED909 running Android 14**. It provides an alternative USB Ethernet path when the TV firmware does not include a working RTL8153 kernel driver. Despite the requested repository name `RT8153`, the supported chipset is **RTL8153**.
 
-**[Download the latest release](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.3)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
+**[Download the latest release](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.4)** · [Build instructions](BUILDING.md) · [Setup and recovery](docs/SETUP.md) · [Testing](docs/TESTING.md)
 
 ## How it works
 
@@ -28,11 +28,11 @@ The app uses Android's USB Host API to access the adapter and creates a local IP
 
 ## Quick start
 
-1. Download and install the signed APK from [v0.6.3](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.3).
+1. Download and install the signed APK from [v0.6.4](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/v0.6.4).
 2. Connect a compatible RTL8153 adapter and an Ethernet cable.
-3. Open the app and approve the Android USB and VPN dialogs.
+3. Open the app.
 4. Open **IP settings** and select DHCP or enter a valid manual configuration. Keep **Fast native transfer** enabled.
-5. Select **Connect Ethernet**, then **Check internet**.
+5. Select **Connect Ethernet**, approve USB and VPN access if requested, then select **Check internet**.
 
 The connection uses one Android VPN slot and routes eligible IPv4 traffic through USB Ethernet. To keep Wi-Fi connected to the same LAN without the bridge's Ethernet address being claimed over Wi-Fi, enable **Fast native transfer** and use an APK with the updated native library. For a source build, use [`build.py --ndk`](BUILDING.md#full-source-build). The bridge gives the TUN interface a separate IPv4 address (normally `10.111.0.2`) and translates packets between that address and the Ethernet address. A log entry such as `TUN 10.111.0.2 ⇄ LAN 192.168.1.30` confirms that translation is enabled.
 
@@ -42,7 +42,7 @@ For reliable unattended recovery, see [Setup and recovery](docs/SETUP.md). A boo
 
 ## Backup when RTL8153 is primary
 
-In **v0.6.3 Android build 26**, open **IP settings**, select **USB Ethernet primary**, and check either or both backup options. The diagram in the settings previews which path is primary, where traffic goes during an outage, and when it returns.
+Open **IP settings**, select **USB Ethernet primary**, and check either or both backup options. The diagram in the settings previews which path is primary, where traffic goes during an outage, and when it returns.
 
 | Backup option | When the app releases the USB tunnel |
 |---|---|
@@ -78,9 +78,13 @@ The tested internal TV Ethernet path delivered approximately **94 Mb/s**. USB re
 
 ## Automatic recovery
 
+The **v0.6.4 release (build 28)** keeps the diagnostics screen closed when Android TV detects the adapter. If USB access expires, the service requests permission once per attachment while the TV is awake. Approving the request resumes the connection automatically when VPN consent is still valid. See [USB recovery settings](docs/SETUP.md#usb-recovery-on-android-tv-064-build-28).
+
 When you select **Connect Ethernet**, the app saves the requested connected state. It attempts to reconnect after boot, service recreation or USB reattachment. **Disconnect** disables that saved request, including across a reboot.
 
-On the tested TV, reliable recovery required both:
+On the OLED909, enabling **Always-on VPN** let the service resume after reboot with a single USB approval. Without it, Android required VPN consent again in our reboot test. See the [build 28 results](docs/TESTING.md#rootless-v064-build-28-on-oled909).
+
+For unattended recovery, the earlier tests used both of these settings.
 
 1. Persistent USB access for the particular adapter and app UID.
 2. Android **Always-on VPN** for this app, with **Block connections without VPN / lockdown disabled**.

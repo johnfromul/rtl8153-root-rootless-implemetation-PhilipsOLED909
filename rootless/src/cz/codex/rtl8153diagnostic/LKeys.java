@@ -3,6 +3,7 @@ import java.util.*;
 final class LKeys {
     private static final Map<String,String> KEYS;
     static {Map<String,String> m=new HashMap<>();
+        m.put("Otevírat přes Android při připojení USB (může zobrazit dotaz)","usb_auto_launch");
         m.put("USB oprávnění uděleno.","text_112114772974");
         m.put("USB oprávnění nebylo uděleno. Test otevření neproběhl.","text_c535a996598d");
         m.put("Bez USB oprávnění nelze provést test.","text_6585e42c75b6");
@@ -82,7 +83,7 @@ final class LKeys {
         m.put("IPv4 spojení přes USB; otevři aplikaci pro stav.","text_4910337c9ce5");
         m.put("Pro obnovení potvrď VPN souhlas v aplikaci.","text_8864acb6a44f");
         m.put("Čekám na USB adaptér; automatické obnovení je zapnuté.","text_b055aa7fb3d6");
-        m.put("Čekám na USB oprávnění; otevři aplikaci a potvrď adaptér.","text_56d5a2d7f0b5");
+        m.put("Potvrď přístup k USB. Pokud se dotaz nezobrazí, zvol Připojit Ethernet.","text_56d5a2d7f0b5");
         m.put("Obnovím spojení za ","text_d82ef73e5590");
         m.put("Spojení zrušeno.","text_787fa040c1f6");
         m.put("Připojuji USB Ethernet…","text_dc5cc73ec209");
@@ -176,7 +177,7 @@ final class LKeys {
         m.put(" USB-bcd=%04x VID:PID=%04x:%04x konfigurací=%d","text_b5eb492e5e61");
         m.put("Obnova alt ","text_ddfa670f3012");
         m.put("RTL8153 Diagnostika","text_2c6fa21c6a98");
-        m.put("RTL8153 Diagnostika 0.6.3","text_9b14c60b3faf");
+        m.put("RTL8153 Diagnostika 0.6.4","text_9b14c60b3faf");
         m.put("USB or TUN disconnected","text_63afa394788c");
         m.put("TUN disconnected","text_1af911a95c1f");
         m.put("TUN closed","text_45e71833645a");

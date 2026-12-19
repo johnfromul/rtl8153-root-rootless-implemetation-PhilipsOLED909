@@ -49,10 +49,10 @@ Passwords are passed to signing tools through an environment variable. The priva
 If you are editing Java code or resources without changing the native data path, you can reuse the verified libraries from the official release APK:
 
 ```sh
-python3 build.py --native-apk /path/to/RTL8153-USB-Ethernet-0.6.1.apk
+python3 build.py --native-apk /path/to/RTL8153-USB-Ethernet-0.6.3.apk
 ```
 
-This path does not require the NDK. Both embedded libraries are checked against their known SHA-256 digests before use. It does not rebuild C++ changes; use `--ndk` for those.
+This path works without the NDK. The builder checks both embedded libraries against a matching pair of SHA-256 digests. Use v0.6.3 build 26 for TUN translation and failover. The older v0.6.1 library pair remains available for legacy builds. Use `--ndk` to rebuild C++ changes.
 
 To produce only an unsigned, aligned APK:
 

@@ -56,14 +56,22 @@ if not jar.is_file(): raise SystemExit('Missing Android platform: '+str(jar))
 run([javac,'-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(jar)+os.pathsep+str(bt/'core-lambda-stubs.jar'),'-d',build/'classes',*sorted((ROOT/'src').rglob('*.java'))])
 run([java,'-cp',bt/'lib/d8.jar','com.android.tools.r8.D8','--lib',jar,'--min-api','26','--output',build/'dex',*sorted((build/'classes').rglob('*.class'))])
 native = {}
-# Hashes of the native libraries used by the tested 0.6.1 release.
-known = {'armeabi-v7a':'e58e97a2d4a7704aa2a23411622d10a746799bed2ce306759fc9270e369a31d3','arm64-v8a':'e9889828cc18a1c10c8e807793a1c18531875a297ec0fea33b1b9fc194a1c60f'}
+# Verify both ABIs as one release so a build cannot mix bridge versions.
+known = [
+    {'armeabi-v7a':'e58e97a2d4a7704aa2a23411622d10a746799bed2ce306759fc9270e369a31d3',
+     'arm64-v8a':'e9889828cc18a1c10c8e807793a1c18531875a297ec0fea33b1b9fc194a1c60f'},
+    {'armeabi-v7a':'df90808317075cd0185073a4e1b8e187c2aaa26b0d95538b9d0a543d33288c8c',
+     'arm64-v8a':'de35aabe6e480f6e6facc8e45da95425d331efd31b016edc56f175838b21ea3d'},
+]
 if a.native_apk:
     with zipfile.ZipFile(a.native_apk) as z:
-        for abi, digest in known.items():
-            name='lib/'+abi+'/libecmfast.so'; data=z.read(name)
-            if hashlib.sha256(data).hexdigest()!=digest: raise SystemExit('Unrecognized native library: '+name)
-            native[name]=data
+        hashes = {}
+        for abi in ('armeabi-v7a', 'arm64-v8a'):
+            name = 'lib/'+abi+'/libecmfast.so'
+            native[name] = z.read(name)
+            hashes[abi] = hashlib.sha256(native[name]).hexdigest()
+        if hashes not in known:
+            raise SystemExit('Unrecognized native library pair')
 else:
     host={'Darwin':'darwin-x86_64','Linux':'linux-x86_64','Windows':'windows-x86_64'}.get(platform.system())
     if not host: raise SystemExit('Unsupported NDK host')

@@ -32,10 +32,13 @@ public final class EthernetVpnService extends VpnService {
     private String preferredDevice;
     private volatile String runningDevice;
     private boolean receiverRegistered;
+    private static final String USB_PROMPT = "usb_recovery_prompt";
+    private int bootCount;
     private final BroadcastReceiver recoveryReceiver=new BroadcastReceiver(){
         @Override public void onReceive(Context c,Intent i){
             if(UsbManager.ACTION_USB_DEVICE_DETACHED.equals(i.getAction())){
                 UsbDevice d=i.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                if (d != null) clearUsbPrompt(d);
                 if(d!=null&&d.getDeviceName().equals(runningDevice))disconnectSession();
             }
             synchronized(recoveryLock){recoveryLock.notifyAll();}
@@ -76,6 +79,8 @@ public final class EthernetVpnService extends VpnService {
     private void state(String s){statusSource=s;status=L.t(s);log(status);}
     @Override public void onCreate(){
         super.onCreate();
+        bootCount = android.provider.Settings.Global.getInt(getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, -1);
         IntentFilter f=new IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED);
         f.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_USER_PRESENT);
@@ -102,8 +107,8 @@ public final class EthernetVpnService extends VpnService {
             preferredDevice=intent.getStringExtra("device");RecoveryReceiver.setEnabled(this,true);
         }
         if(!wanted()){stopSelf();return START_NOT_STICKY;}
-        showNotification(L.t("Obnovuji USB Ethernet…"));
         if(worker==null){
+            showNotification(L.t("Obnovuji USB Ethernet…"));
             active=true;
             worker=new Thread(this::supervise,"ecm-supervisor");worker.start();
         }else synchronized(recoveryLock){recoveryLock.notifyAll();}
@@ -123,6 +128,36 @@ public final class EthernetVpnService extends VpnService {
         synchronized(recoveryLock){if(wanted())try{recoveryLock.wait(ms);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
     }
     private void waitingState(String message){needsUserAction=true;if(!L.t(message).equals(status)){state(message);showNotification(L.t(message));}}
+
+    private String attachmentId(UsbDevice device) {
+        return bootCount + ":" + device.getDeviceName();
+    }
+
+    private void clearUsbPrompt(UsbDevice device) {
+        SharedPreferences prefs = getSharedPreferences("ethernet", MODE_PRIVATE);
+        if (attachmentId(device).equals(prefs.getString(USB_PROMPT, null))) {
+            prefs.edit().remove(USB_PROMPT).apply();
+        }
+    }
+
+    private void requestRecoveryAccess(UsbManager usb, UsbDevice device) {
+        SharedPreferences prefs = getSharedPreferences("ethernet", MODE_PRIVATE);
+        String attachment = attachmentId(device);
+        // A refusal must survive the retry timer, screen cycles and service recreation.
+        if (!wanted() || RecoveryReceiver.useAutoLaunch(this)
+                || !getSystemService(PowerManager.class).isInteractive()
+                || attachment.equals(prefs.getString(USB_PROMPT, null))) return;
+        prefs.edit().putString(USB_PROMPT, attachment).apply();
+        Intent result = new Intent(this, RecoveryReceiver.class).setAction(RecoveryReceiver.USB_RESULT);
+        PendingIntent callback = PendingIntent.getBroadcast(this, device.getDeviceId(), result,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+        try {
+            usb.requestPermission(device, callback);
+        } catch (RuntimeException error) {
+            callback.cancel();
+            log(L.t("Žádost USB selhala: ") + error);
+        }
+    }
     private boolean wifiValidated() {
         return validatedBackup(false, true);
     }
@@ -293,8 +328,20 @@ public final class EthernetVpnService extends VpnService {
                     if(!DescriptorUtil.isTarget(candidate.getVendorId(),candidate.getProductId()))continue;
                     if(d==null||candidate.getDeviceName().equals(preferredDevice)||(!usb.hasPermission(d)&&usb.hasPermission(candidate)))d=candidate;
                 }
-                if(d==null){waitingState("Čekám na USB adaptér; automatické obnovení je zapnuté.");failures=0;pauseRecovery(5000);continue;}
-                if(!usb.hasPermission(d)){waitingState("Čekám na USB oprávnění; otevři aplikaci a potvrď adaptér.");pauseRecovery(5000);continue;}
+                if (d == null) {
+                    if (preferences.contains(USB_PROMPT)) preferences.edit().remove(USB_PROMPT).apply();
+                    waitingState("Čekám na USB adaptér; automatické obnovení je zapnuté.");
+                    failures = 0;
+                    pauseRecovery(5000);
+                    continue;
+                }
+                if (!usb.hasPermission(d)) {
+                    waitingState("Potvrď přístup k USB. Pokud se dotaz nezobrazí, zvol Připojit Ethernet.");
+                    requestRecoveryAccess(usb, d);
+                    pauseRecovery(5000);
+                    continue;
+                }
+                clearUsbPrompt(d);
                 cancel=false;needsUserAction=false;runningDevice=d.getDeviceName();
                 outgoing.clear();peers.clear();waiting.clear();arpSent.clear();
                 txPackets=rxPackets=dropped=0;nativeControl=null;tunReader=null;metrics=null;

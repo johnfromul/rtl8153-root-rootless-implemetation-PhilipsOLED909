@@ -79,7 +79,7 @@
   <string name="text_4910337c9ce5" formatted="false">"IPv4-Verbindung über USB; App für Status öffnen."</string>
   <string name="text_8864acb6a44f" formatted="false">"App öffnen und VPN-Berechtigung zum Wiederverbinden bestätigen."</string>
   <string name="text_b055aa7fb3d6" formatted="false">"Warte auf den USB-Adapter; automatische Wiederherstellung ist aktiv."</string>
-  <string name="text_56d5a2d7f0b5" formatted="false">"Warte auf USB-Berechtigung; App öffnen und Adapter bestätigen."</string>
+  <string name="text_56d5a2d7f0b5" formatted="false">"USB-Zugriff erlauben. Falls keine Abfrage erscheint, „Ethernet verbinden“ wählen."</string>
   <string name="text_d82ef73e5590" formatted="false">"Erneute Verbindung in "</string>
   <string name="text_787fa040c1f6" formatted="false">"Verbindung abgebrochen."</string>
   <string name="text_dc5cc73ec209" formatted="false">"USB Ethernet wird verbunden…"</string>
@@ -173,7 +173,7 @@
   <string name="text_b5eb492e5e61" formatted="false">" USB-bcd=%04x VID:PID=%04x:%04x Konfigurationen=%d"</string>
   <string name="text_ddfa670f3012" formatted="false">"Alt wiederherstellen "</string>
   <string name="text_2c6fa21c6a98" formatted="false">"RTL8153 Diagnose"</string>
-  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnose 0.6.3"</string>
+  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnose 0.6.4"</string>
   <string name="text_63afa394788c" formatted="false">"USB oder TUN getrennt"</string>
   <string name="text_1af911a95c1f" formatted="false">"TUN getrennt"</string>
   <string name="text_45e71833645a" formatted="false">"TUN geschlossen"</string>
@@ -217,4 +217,5 @@
   <string name="text_493837e1e455" formatted="false">"RTL8153-Verbindung geprüft. USB-Tunnel wird aktiviert."</string>
   <string name="text_35c876f9aa9f" formatted="false">"RTL8153 ist aktiv."</string>
   <string name="text_34b3ccaf9e1e" formatted="false">"RTL8153-Ausfallsicherung erfordert den aktuellen nativen Transfer."</string>
+  <string name="usb_auto_launch" formatted="false">"App beim USB-Anschluss über Android starten (Rückfrage möglich)"</string>
 </resources>

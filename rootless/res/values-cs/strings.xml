@@ -79,7 +79,7 @@
   <string name="text_4910337c9ce5" formatted="false">"IPv4 spojení přes USB; otevři aplikaci pro stav."</string>
   <string name="text_8864acb6a44f" formatted="false">"Pro obnovení potvrď VPN souhlas v aplikaci."</string>
   <string name="text_b055aa7fb3d6" formatted="false">"Čekám na USB adaptér; automatické obnovení je zapnuté."</string>
-  <string name="text_56d5a2d7f0b5" formatted="false">"Čekám na USB oprávnění; otevři aplikaci a potvrď adaptér."</string>
+  <string name="text_56d5a2d7f0b5" formatted="false">"Potvrď přístup k USB. Pokud se dotaz nezobrazí, zvol Připojit Ethernet."</string>
   <string name="text_d82ef73e5590" formatted="false">"Obnovím spojení za "</string>
   <string name="text_787fa040c1f6" formatted="false">"Spojení zrušeno."</string>
   <string name="text_dc5cc73ec209" formatted="false">"Připojuji USB Ethernet…"</string>
@@ -173,7 +173,7 @@
   <string name="text_b5eb492e5e61" formatted="false">" USB-bcd=%04x VID:PID=%04x:%04x konfigurací=%d"</string>
   <string name="text_ddfa670f3012" formatted="false">"Obnova alt "</string>
   <string name="text_2c6fa21c6a98" formatted="false">"RTL8153 Diagnostika"</string>
-  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnostika 0.6.3"</string>
+  <string name="text_9b14c60b3faf" formatted="false">"RTL8153 Diagnostika 0.6.4"</string>
   <string name="text_63afa394788c" formatted="false">"USB or TUN disconnected"</string>
   <string name="text_1af911a95c1f" formatted="false">"TUN disconnected"</string>
   <string name="text_45e71833645a" formatted="false">"TUN closed"</string>
@@ -217,4 +217,5 @@
   <string name="text_493837e1e455" formatted="false">"Konektivita RTL8153 ověřena. Zapínám USB tunel."</string>
   <string name="text_35c876f9aa9f" formatted="false">"RTL8153 je primární."</string>
   <string name="text_34b3ccaf9e1e" formatted="false">"Záloha pro RTL8153 vyžaduje aktuální nativní přenos."</string>
+  <string name="usb_auto_launch" formatted="false">"Otevírat přes Android při připojení USB (může zobrazit dotaz)"</string>
 </resources>

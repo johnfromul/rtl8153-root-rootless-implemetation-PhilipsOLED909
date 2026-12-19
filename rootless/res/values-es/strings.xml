@@ -79,7 +79,7 @@
   <string name="text_4910337c9ce5" formatted="false">"Conexión IPv4 por USB; abre la aplicación para ver el estado."</string>
   <string name="text_8864acb6a44f" formatted="false">"Abre la aplicación y acepta el permiso VPN para reconectar."</string>
   <string name="text_b055aa7fb3d6" formatted="false">"Esperando el adaptador USB; la recuperación automática está activada."</string>
-  <string name="text_56d5a2d7f0b5" formatted="false">"Esperando permiso USB; abre la aplicación y autoriza el adaptador."</string>
+  <string name="text_56d5a2d7f0b5" formatted="false">"Autoriza el acceso USB. Si no aparece la solicitud, selecciona Conectar Ethernet."</string>
   <string name="text_d82ef73e5590" formatted="false">"Reconectando en "</string>
   <string name="text_787fa040c1f6" formatted="false">"Conexión cancelada."</string>
   <string name="text_dc5cc73ec209" formatted="false">"Conectando USB Ethernet…"</string>
@@ -173,7 +173,7 @@
   <string name="text_b5eb492e5e61" formatted="false">" USB-bcd=%04x VID:PID=%04x:%04x configuraciones=%d"</string>
   <string name="text_ddfa670f3012" formatted="false">"Restaurar alt "</string>
   <string name="text_2c6fa21c6a98" formatted="false">"Diagnóstico RTL8153"</string>
-  <string name="text_9b14c60b3faf" formatted="false">"Diagnóstico RTL8153 0.6.3"</string>
+  <string name="text_9b14c60b3faf" formatted="false">"Diagnóstico RTL8153 0.6.4"</string>
   <string name="text_63afa394788c" formatted="false">"USB o TUN desconectado"</string>
   <string name="text_1af911a95c1f" formatted="false">"TUN desconectado"</string>
   <string name="text_45e71833645a" formatted="false">"TUN cerrado"</string>
@@ -217,4 +217,5 @@
   <string name="text_493837e1e455" formatted="false">"Conectividad RTL8153 comprobada. Iniciando el túnel USB."</string>
   <string name="text_35c876f9aa9f" formatted="false">"RTL8153 es la conexión principal."</string>
   <string name="text_34b3ccaf9e1e" formatted="false">"El respaldo para RTL8153 requiere la transferencia nativa actualizada."</string>
+  <string name="usb_auto_launch" formatted="false">"Permitir que Android abra la aplicación al conectar el USB (puede pedir confirmación)"</string>
 </resources>

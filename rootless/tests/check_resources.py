@@ -20,3 +20,15 @@ service=(root/'src/cz/codex/rtl8153diagnostic/EthernetVpnService.java').read_tex
 activity=(root/'src/cz/codex/rtl8153diagnostic/MainActivity.java').read_text()
 assert not re.search(r'status(?:Text\(\))?\.startsWith',service+activity), 'Connection logic must not depend on translated text'
 print('PASS:',len(base),'resources in five languages; complete keys, matching placeholders and language-independent state checks')
+
+# USB resolution runs before application code. A filter on the launcher would
+# make the system offer to open diagnostics even after a manual Disconnect.
+android = '{http://schemas.android.com/apk/res/android}'
+manifest = ET.parse(root/'AndroidManifest.xml')
+handlers = [activity for activity in manifest.findall('application/activity')
+            if any(action.get(android+'name') == 'android.hardware.usb.action.USB_DEVICE_ATTACHED'
+                   for action in activity.findall('intent-filter/action'))]
+assert len(handlers) == 1 and handlers[0].get(android+'name') == '.UsbAttachActivity'
+assert handlers[0].get(android+'enabled') == 'false'
+assert handlers[0].get(android+'theme') == '@android:style/Theme.NoDisplay'
+print('PASS: USB attachment uses an opt-in, no-display activity')
