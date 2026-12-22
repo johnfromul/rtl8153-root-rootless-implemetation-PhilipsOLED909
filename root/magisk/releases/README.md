@@ -25,6 +25,8 @@ Do not use the VPN app and native driver simultaneously for the same adapter. Th
 
 The 228.214 build adds [opt-in USB Persist for an adopted SanDisk volume](../../../docs/PERSISTENT-ETHERNET.md#optional-sandisk-usb-persist-in-104). The ZIP contains no owner-specific volume ID. Without local enrollment the Ethernet service runs without starting the storage worker.
 
+On a Philips 65OLED909/12, 1.0.4 loaded the driver at boot and restored USB Persist after a 49.012-second deep sleep. See the [on-device results and limitations](../../../docs/PERSISTENT-ETHERNET.md#on-device-verification-of-104).
+
 To reproduce the ZIP from this repository, download the verified [1.0.3 driver](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/download/magisk-v1.0.3/r8152-5.15.192.ko) and run the following from the repository root.
 
 ```sh

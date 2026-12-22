@@ -71,6 +71,20 @@ Run the status command above. Look for `PERSIST_CONFIGURED=1`, `PERSIST_WORKER=r
 
 To stop automatic changes, remove only `/data/adb/rtl8153-native/persist-volume` in the root shell and reboot. The worker exits on its next check. Removing the file does not reset or detach the running disk. To revert the entire update, reinstall [1.0.3 for the same kernel](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.3) and reboot.
 
+### On-device verification of 1.0.4
+
+Tested on a Philips 65OLED909/12 running firmware 228.214 and Magisk 31.1 with the locally selected SanDisk attached through a GenesysLogic hub. The installed files matched the release ZIP. No manual driver load or USB Persist write was used during this test.
+
+| Check | Observed result |
+| --- | --- |
+| Reboot from 1.0.3 | Magisk loaded the driver, enabled Wi-Fi and reported `STARTUP_OK=1`. Android selected validated Ethernet at 1000 Mb/s full duplex. |
+| Delayed mount | At 27.16 s of uptime the volume was unavailable. The worker applied Persist at 33.29 s and confirmed it at 36.29 s. |
+| Deep sleep | The kernel recorded 49.012 s asleep. The TV cut USB power and woke via the remote. The SanDisk reset in place and the kernel cleared its Persist flag. |
+| Automatic recovery | The same worker applied Persist again at 162.79 s of uptime and confirmed it at 165.97 s. A separate read returned 1. The USB device number, mounted volume and mount ID were unchanged. |
+| Post-wake checks | Ethernet was validated again at 1000 Mb/s full duplex. No SanDisk disconnect, failed cache flush, DPM timeout or new boot was recorded during this cycle. |
+
+The controller still reported busy DMA pools. The test covers one reboot and one deep-sleep cycle with 1.0.4. It does not establish a fix for the intermittent USB hub kernel panic or long-term reliability. Wi-Fi failover was not exercised in this test.
+
 ## Disable or remove
 
 Disable this module in Magisk and reboot. For ADB recovery:
