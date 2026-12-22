@@ -1,0 +1,6 @@
+id=rtl8153_native_ethernet
+name=RTL8153 Native Ethernet - Philips OLED909
+version=1.0.4
+versionCode=10004
+author=johnfromul
+description=Native RTL8153 Ethernet with Wi-Fi fallback. Optional USB Persist for a locally selected SanDisk 0781:5588 adopted volume on boot and wake. Philips OLED909 firmware 228.214, exact kernel only.

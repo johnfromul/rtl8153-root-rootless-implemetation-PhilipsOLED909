@@ -72,6 +72,9 @@ The packages below load the native `r8152.ko` driver and require Magisk root. Th
 | [1.0.2](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.2) | `TPM231WW_R.201.100.146.220` | `5.15.180-android14-11-00042-g766efc243647-dirty` | Ethernet, reboot and Wi-Fi fallback tested. |
 | [1.0.2b](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.2b) | `TPM231WW_R.201.100.228.212` | `5.15.180-android14-11-00090-g9744df7c5889-dirty` | Driver ABI matched the firmware image. On-device testing is pending. |
 | [1.0.3](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.3) | `TPM231WW_R.201.100.228.214` | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` | Manual loading and Ethernet tested. Automatic loading after reboot is pending. |
+| [1.0.4](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.4) | `TPM231WW_R.201.100.228.214` | `5.15.192-android14-11-00092-g9a68f81c71fb-dirty` | Optional [USB Persist for a selected SanDisk volume](docs/PERSISTENT-ETHERNET.md#optional-sandisk-usb-persist-in-104). On-device boot and wake tests pending. |
+
+Version 1.0.4 keeps the Ethernet driver from 1.0.3. Storage handling is off by default. Only a locally selected Android adopted volume on a SanDisk `0781:5588` qualifies.
 
 Check the full kernel with `adb shell uname -r` and install the ZIP for that exact kernel. The local commands `python3 root/download_driver.py` and `python3 root/magisk/build.py` build **1.0.2 for 146.220**. See [Persistent Ethernet and Wi-Fi fallback](docs/PERSISTENT-ETHERNET.md) for installation and recovery.
 

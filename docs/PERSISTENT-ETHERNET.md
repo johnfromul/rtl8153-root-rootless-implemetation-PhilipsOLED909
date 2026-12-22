@@ -43,6 +43,34 @@ scores. Android can select Wi-Fi if Ethernet disappears or fails validation.
 The module does not install the optional RTL8153 firmware patch. SELinux
 stays Enforcing and the normal kernel module checks remain in place.
 
+## Optional SanDisk USB Persist in 1.0.4
+
+**Off by default.** The Ethernet driver and saved Wi-Fi fallback work without a flash drive. The extra worker starts only if the owner selects a volume locally. It supports the tested SanDisk USB ID `0781:5588` used as adopted storage on firmware 228.214. No fixed port, serial number, network address or owner volume UUID is shipped.
+
+The TV switches off USB power in deep sleep. With [USB Persist](https://docs.kernel.org/driver-api/usb/persist.html), Linux can reset and verify a device while keeping the same mounted volume. This TV clears the flag during that reset. The worker checks every three seconds while Android is running, including after wake and delayed mounting. Before writing `1` it checks the USB ID and verifies that the disk partition backs the selected `/mnt/expand/<UUID>` mount through its device-mapper entry. It checks the value again after writing. It leaves Ethernet, hubs and unrelated drives alone. There is no forced reset, remount, wake lock or change to the kernel watchdog.
+
+**Back up the volume before testing. Keep the same drive and hub connected throughout standby.** USB descriptor checks cannot reliably distinguish identical replacement drives. If the controller fails or the drive is removed, data may become inaccessible. This feature does not guarantee recovery from a hub timeout or kernel panic.
+
+### Select one volume
+
+After installing 1.0.4, open an interactive root shell on the TV with `adb shell`, then `su`. Run `sm list-volumes private` and identify the mounted SanDisk by its partition. For example, `private:8,18` corresponds to the partition listed in `/sys/dev/block/8:18`. Confirm that the USB parent reports `0781` and `5588` in `idVendor` and `idProduct`. If uncertain, leave enrollment disabled. Use the actual UUID from the last column of the selected mounted entry in the command below. Never use the internal volume marked `null`.
+
+```sh
+umask 077
+mkdir -p /data/adb/rtl8153-native
+chmod 700 /data/adb/rtl8153-native
+echo 'REPLACE-WITH-THE-SELECTED-VOLUME-UUID' > /data/adb/rtl8153-native/persist-volume
+chmod 600 /data/adb/rtl8153-native/persist-volume
+```
+
+Reboot once. Enrollment survives module updates and is removed by uninstalling 1.0.4. Reformatting changes the UUID and requires a new selection.
+
+### Check the result and opt out
+
+Run the status command above. Look for `PERSIST_CONFIGURED=1`, `PERSIST_WORKER=running` and `PERSIST=1` on the selected disk. Check again a few seconds after wake. The root-only `/data/adb/rtl8153-native/persist.log` records state changes with uptime. The log rotates after 128 records and retains one previous file. A new `sandisk=applied` indicates a verified write. A drive that has not mounted yet will be retried. A missing or invalid configuration keeps the worker off.
+
+To stop automatic changes, remove only `/data/adb/rtl8153-native/persist-volume` in the root shell and reboot. The worker exits on its next check. Removing the file does not reset or detach the running disk. To revert the entire update, reinstall [1.0.3 for the same kernel](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/tag/magisk-v1.0.3) and reboot.
+
 ## Disable or remove
 
 Disable this module in Magisk and reboot. For ADB recovery:
@@ -57,6 +85,6 @@ Magisk root, install this ZIP again and configure saved Wi-Fi and Ethernet.
 A different kernel requires new compatibility verification; the installer
 refuses to load on another full kernel release.
 
-Versions 1.0.2 and 1.0.2b use Google GKI build 13512086, source tag `android14-5.15-2025-05_r1`. Version 1.0.3 uses build 16017554, source tag `android14-5.15-2025-10_r5`. The release pages link to the GPL-2.0 sources and checksums.
+Versions 1.0.2 and 1.0.2b use Google GKI build 13512086, source tag `android14-5.15-2025-05_r1`. Versions 1.0.3 and 1.0.4 use build 16017554, source tag `android14-5.15-2025-10_r5`. The release pages link to the GPL-2.0 sources and checksums.
 
 Reboot and Wi-Fi fallback results for 1.0.2 are in [the validation report](VALIDATION.md#persistent-ethernet-and-wi-fi-fallback) and the [sanitized test summary](../verification/persistent-ethernet-results.json).

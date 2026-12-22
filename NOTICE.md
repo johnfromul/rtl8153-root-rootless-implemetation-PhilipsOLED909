@@ -12,9 +12,12 @@ This repository does not add a new license grant to that existing application.
 
 ## Native kernel driver
 
-The native driver is obtained directly from Google's official GKI build 13512086.
+The 1.0.2 and 1.0.2b native drivers use Google GKI build 13512086.
 Its kernel source is available at:
 https://android.googlesource.com/kernel/common/+/refs/tags/android14-5.15-2025-05_r1/
+
+Magisk 1.0.3 and 1.0.4 use the unchanged driver from Google GKI build 16017554.
+[Kernel source](https://android.googlesource.com/kernel/common/+/refs/tags/android14-5.15-2025-10_r5/) and [build, checksum and license details](root/magisk/releases/README.md#driver-provenance-and-license).
 
 Linux kernel driver source is governed by its upstream GPL-2.0 terms and notices.
 The driver binary, TV firmware and vendor boot modules are not committed to this
