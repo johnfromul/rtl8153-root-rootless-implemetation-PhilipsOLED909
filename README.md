@@ -16,7 +16,7 @@ The supported chipset is **Realtek RTL8153**, USB ID **`0bda:8153`**.
 | Real system `eth` interface | Yes | No |
 | Android VPN slot | Available for other use | Occupied by this app |
 | USB configuration in the tested setup | 1, selected by the kernel driver | 2, CDC ECM |
-| Restoration after reboot | Optional Magisk module loads the driver and enables saved Wi-Fi fallback | App recovery exists, subject to USB permission and Android settings |
+| Restoration after reboot | Optional Magisk module loads the driver and enables saved Wi-Fi fallback | [Always-on VPN and optional ADB Helper](#adb-helper-for-android-14) for USB access after reboot |
 | Compatibility | Exact tested kernel and ABI | Android 8+, ARM/ARM64 and compatible CDC ECM adapter; tested on OLED909 |
 
 Use one approach at a time. Disconnect the rootless VPN before loading the native driver. Switching back requires releasing the native driver and reconnecting the adapter in the appropriate configuration; automatic switching between modes has not been implemented.
@@ -98,6 +98,36 @@ python3 build.py --test-only
 ```
 
 The app uses a **local** VPN interface; it does not send traffic to a remote VPN provider. Its current bridge is IPv4-only and does not implement multicast forwarding. It requires Android USB and VPN permission. Reboot recovery also depends on retained USB access and the system's always-on VPN setting, with lockdown disabled. Existing rootless measurements used different clients and are not a controlled head-to-head comparison with the native benchmark above.
+
+### ADB Helper for Android 14
+
+If the TV asks for USB access again after every reboot, use the optional [**RTL8153 USB ADB Helper ZIP**](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/download/v0.6.4/RTL8153-USB-ADB-Android14.zip) with the official **v0.6.4** APK. No root or APK update is required. Extract the ZIP on your computer. The helper runs once through ADB.
+
+**Full reboot verified on a Philips 77OLED849/12** running Android 14 and firmware `TPM231WW_R.201.100.228.214`. With persistent USB access and Always-on VPN, a community tester reported no USB prompt and an active VPN after reboot. **Deep standby is still awaiting confirmation.** [Test scope](rootless/docs/TESTING.md#adb-helper-on-android-14)
+
+1. Use the owner profile (Android user 0) and connect one RTL8153 (`0bda:8153`, CDC ECM). Select **Connect Ethernet** once, approve USB and VPN access, and return with **Home**. Leave **Let Android launch the app on USB attach** off. Enable [Always-on VPN](rootless/docs/SETUP.md#android-always-on-vpn) with **Block connections without VPN** off.
+2. Open a terminal in the extracted folder. Check that `adb devices` shows only the intended TV. Run the compatibility check below. It verifies the APK signer, finds the app UID and checks that the TV allows USB management from ADB. **Stop if any command fails.**
+
+```sh
+adb push rtl8153-usb.jar /data/local/tmp/rtl8153-usb.jar
+adb shell chmod 400 /data/local/tmp/rtl8153-usb.jar
+adb shell "CLASSPATH=/data/local/tmp/rtl8153-usb.jar app_process /system/bin RtlUsb check"
+```
+
+3. After `Read-only check complete`, run the next command only if you want Android to remember access for this app UID and matching adapter. Removing the helper preserves this decision. The helper also supports a persistent denial, with no reset to “ask each time”.
+
+```sh
+adb shell "CLASSPATH=/data/local/tmp/rtl8153-usb.jar app_process /system/bin RtlUsb grant"
+```
+
+4. Verify the grant and remove the temporary JAR from the TV.
+
+```sh
+adb shell "dumpsys usb | grep -A 16 device_persistent_permissions | grep -E 'device_persistent_permissions|vendor_id=|product_id=|uid=|is_granted='"
+adb shell rm -f /data/local/tmp/rtl8153-usb.jar
+```
+
+Look for `vendor_id=3034`, `product_id=33107`, the UID printed in step 2 and `is_granted=true` in the same persistent entry. A new app UID or different adapter may require another grant. The helper leaves VPN settings unchanged. [Full instructions, source code and block option](rootless/adb-helper/README.md)
 
 ## Layout
 

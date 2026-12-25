@@ -16,6 +16,17 @@ The signed release APK was installed on the Philips 65OLED909/12 running Android
 
 The USB replug reproduced permission loss during sleep. An overnight standby cycle and other TV firmware versions still need field testing. See [setup and recovery](SETUP.md) for the Android settings used.
 
+## ADB Helper on Android 14
+
+Both TVs ran firmware `TPM231WW_R.201.100.228.214` with the signed v0.6.4 app. The [optional helper](../adb-helper/README.md) used the standard ADB shell (UID 2000) without `su`.
+
+| Device | Test and result |
+|---|---|
+| Philips 77OLED849/12, unrooted, community report | The tester verified the persistent grant for the app UID and RTL8153. With Always-on VPN enabled, a full reboot finished without a USB prompt and the VPN was active. No separate post-reboot traffic measurement was reported. |
+| Philips 65OLED909/12, Magisk installed | The USB service recorded the persistent grant and retained it after removal of the helper. The native driver remained active during this permission check. The earlier rootless reboot test above used ordinary temporary USB access. |
+
+**Pending** — recovery after actual deep standby with persistent USB permission. The earlier short standby and USB replug tests used temporary access.
+
 ## Original v0.6.1 test setup
 
 - Philips **65OLED909/12**, Android 14.

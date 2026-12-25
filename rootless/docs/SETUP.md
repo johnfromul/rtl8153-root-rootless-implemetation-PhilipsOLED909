@@ -40,15 +40,11 @@ If the firmware remembers a default USB app or stops the service during standby,
 
 ## Persistent USB permission
 
-**Root:** the app and standard approval dialogs do not require root. The system-side persistent permission provisioning below requires an ADB shell with sufficient system privileges; it is not guaranteed to be available on an unrooted TV. Always-on VPN may be configurable without root through system settings.
+On Android 14, the optional [ADB Helper ZIP](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/download/v0.6.4/RTL8153-USB-ADB-Android14.zip) can store access for the official app and a matching RTL8153. The ADB shell must already have `MANAGE_USB`. The app itself never receives that system permission. If the check fails, use the normal USB approval dialog.
 
-Android can discard a temporary USB permission when hardware is disconnected or power is lost. The app cannot grant itself a privileged persistent permission. A default-handler selection may restore access automatically, depending on the TV firmware.
+Follow the [step-by-step guide](../adb-helper/README.md) to check compatibility, grant access and verify the saved entry. The helper detects the app UID automatically. If you reinstall the app or change adapters, verify the entry again. USB access and [Always-on VPN](#android-always-on-vpn) are separate settings.
 
-On the tested Philips TV, persistent access was provisioned once through ADB using the system `IUsbManager.setDevicePersistentPermission` API for the app's UID, user 0 and the particular USB device. The current attachment was also granted access with `grantDevicePermission`. This was a narrow system-side permission for that app/device pair; the app itself was not granted `MANAGE_USB`.
-
-A different adapter or a fresh installation with a different UID can require separate provisioning. Do not assume that copying the APK copies these system permissions. The repository intentionally does not ship a hard-coded app UID or a tool that silently grants permissions on arbitrary devices.
-
-In build 26 and earlier, the service waits for you to open the app and approve the adapter if access is missing.
+[The OLED849 reboot test](TESTING.md#adb-helper-on-android-14) confirmed an active VPN with no USB prompt. Deep standby with the helper is still pending.
 
 ## Android Always-on VPN
 

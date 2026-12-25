@@ -65,7 +65,7 @@ On this TV, USB Ethernet primary passed DHCP, DNS and HTTPS with Wi-Fi active an
 
 ## Compatibility and limits
 
-- Hardware testing was performed on a Philips 65OLED909. Other Android TVs may work, but have not been verified.
+- Hardware tests used a Philips 65OLED909. A community tester also verified [reboot recovery with the ADB Helper](docs/TESTING.md#adb-helper-on-android-14) on a Philips 77OLED849/12.
 - The adapter must expose a compatible **CDC ECM** configuration. Matching the marketing name or chipset family is not enough.
 - RTL8156, RTL8157 and ASIX adapters are not supported by this release.
 - IPv4 only. IPv6 is blocked while the local VPN is active. Multicast forwarding is not implemented.
@@ -82,14 +82,13 @@ The **v0.6.4 release (build 28)** keeps the diagnostics screen closed when Andro
 
 When you select **Connect Ethernet**, the app saves the requested connected state. It attempts to reconnect after boot, service recreation or USB reattachment. **Disconnect** disables that saved request, including across a reboot.
 
-On the OLED909, enabling **Always-on VPN** let the service resume after reboot with a single USB approval. Without it, Android required VPN consent again in our reboot test. See the [build 28 results](docs/TESTING.md#rootless-v064-build-28-on-oled909).
+On the OLED909 **without a persistent USB grant**, enabling **Always-on VPN** let the service resume after reboot with a single USB approval. Without Always-on VPN, Android required VPN consent again. See the [build 28 results](docs/TESTING.md#rootless-v064-build-28-on-oled909).
 
-For unattended recovery, the earlier tests used both of these settings.
+### Optional ADB Helper for Android 14
 
-1. Persistent USB access for the particular adapter and app UID.
-2. Android **Always-on VPN** for this app, with **Block connections without VPN / lockdown disabled**.
+On supported TVs, the [ADB Helper ZIP](https://github.com/johnfromul/rtl8153-root-rootless-implemetation-PhilipsOLED909/releases/download/v0.6.4/RTL8153-USB-ADB-Android14.zip) lets Android remember USB access for the signed v0.6.4 app and matching adapter without root. Extract the ZIP on your computer, [check compatibility and grant access](adb-helper/README.md), then verify the entry. Configure [Always-on VPN](docs/SETUP.md#android-always-on-vpn) separately with lockdown disabled.
 
-Those system settings are not embedded in the APK and are not automatically granted on another TV. The app itself has not been given privileged USB-management permissions.
+**Full reboot verified.** A community tester using both settings on an unrooted Philips 77OLED849/12 (firmware 228.214) reported an active VPN with no USB prompt after reboot. **Deep standby remains unverified.**
 
 ## Repository layout
 
